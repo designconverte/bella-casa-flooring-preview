@@ -484,7 +484,7 @@ section { position: relative; }
 }
 
 .svcs { background: var(--bc-ink); color: var(--bc-white); padding-block: var(--sec-y); overflow: clip; }
-.svcs__head { margin-bottom: 28px; }
+.svcs__head { margin-bottom: 44px; }
 .svcs__head .h2 { max-width: 24ch; }
 .svcs__grid { display: grid; }
 .run { position: relative; }
@@ -520,7 +520,7 @@ section { position: relative; }
 @media (min-width: 1024px) {
   .svcs { --edge: max(var(--gut), (100vw - var(--wrap)) / 2); display: grid; grid-template-columns: var(--edge) minmax(0, 6fr) clamp(32px, 4vw, 72px) minmax(0, 5fr) var(--edge); grid-template-rows: auto auto auto; align-items: center; }
   .svcs__rail, .svcs__stick, .svcs__grid { display: contents; }
-  .svcs__head { grid-column: 2; grid-row: 1; width: auto; margin: 0 0 8px; align-self: end; }
+  .svcs__head { grid-column: 2; grid-row: 1; width: auto; margin: 0 0 clamp(48px, 5vw, 80px); align-self: end; }
   .svcs__stage { grid-column: 1 / 3; grid-row: 2; height: clamp(300px, 44vh, 420px); margin: 0; align-self: start; }
   .svcs__stage .run__cap { left: var(--edge); right: 0; }
   .run__area { bottom: 40px; }
@@ -730,7 +730,12 @@ html[data-showroom="appointment"] [data-shop-walkin], html[data-showroom="walk-i
 .faq__a { padding: 0 34px 22px 0; color: var(--bc-mute); }
 @media (min-width: 1024px) { .faq__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(40px, 5vw, 90px); } .faq__head { position: sticky; top: calc(var(--hdr-h) + 40px); align-self: start; } }
 
-.final { background: var(--bc-ink); color: var(--bc-white); padding-block: var(--sec-y); }
+.final { position: relative; isolation: isolate; background: var(--bc-ink); color: var(--bc-white); padding-block: var(--sec-y); }
+
+.final__bg { position: absolute; inset: 0; z-index: -1; margin: 0; }
+.final__bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: saturate(.85); }
+.final__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(16 16 16 / .9) 0%, rgb(16 16 16 / .76) 45%, rgb(16 16 16 / .88) 100%); }
+@media (min-width: 1024px) { .final__bg::after { background: linear-gradient(90deg, rgb(16 16 16 / .92) 0%, rgb(16 16 16 / .8) 45%, rgb(16 16 16 / .55) 100%), linear-gradient(0deg, rgb(16 16 16 / .5), transparent 40%); } }
 .final__grid { display: grid; gap: 34px; }
 .final__p { color: rgb(255 254 251 / .78); margin-top: 18px; max-width: 46ch; font-size: 1.0625rem; }
 .final__talk { margin-top: 20px; color: var(--bc-mute-dk); }
