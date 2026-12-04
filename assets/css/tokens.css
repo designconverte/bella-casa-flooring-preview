@@ -1,0 +1,38 @@
+
+@font-face {
+  font-family: 'Urbanist';
+  src: url('../fonts/urbanist-var.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+
+  --bc-ink:       #101010;
+  --bc-amber:     #F4A71D;
+  --bc-white:     #FFFEFB;
+  --bc-ink-2:     #1B1A18;
+  --bc-ink-3:     #262421;
+  --bc-stone:     #F4F0E8;
+  --bc-line:      #E3DCCF;
+  --bc-line-dk:   #34312C;
+  --bc-mute:      #5C564E;
+  --bc-mute-dk:   #A8A196;
+  --bc-ui:        #8D867B;
+  --bc-ui-dk:     #7A746A;
+  --bc-amber-ink: #8C5A00;
+  --bc-amber-hi:  #FFBE45;
+  --bc-error:     #B3261E;
+  --bc-error-dk:  #FF8F85;
+
+  --bc-font: 'Urbanist', 'Segoe UI', system-ui, Arial, sans-serif;
+
+  --bc-r-sm: 4px;  --bc-r-md: 8px;  --bc-r-lg: 14px;  --bc-r-pill: 999px;
+
+  --bc-run: 2px;  --bc-run-gap: 2.34;
+
+  --bc-ease-lay: cubic-bezier(.22,1,.36,1);
+  --bc-ease-turn: cubic-bezier(.65,0,.35,1);
+  --bc-dur-fast: 160ms;  --bc-dur-base: 280ms;  --bc-dur-lay: 900ms;  --bc-stagger: 55ms;
+}
