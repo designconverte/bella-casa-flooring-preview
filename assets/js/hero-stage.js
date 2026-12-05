@@ -296,12 +296,19 @@
       }
     }
 
-    /* ── public: go to a state ── */
-    function to(next, cb) {
+    /* ── public: go to a state ──
+       Every call of this.to() opens a new generation (gen). Whatever an older call left pending (an image still
+       loading, the 220 ms pause between sanding and stain, a "back to the real floor first" chain, its callback)
+       checks its generation and drops out: the LAST pick always wins (bug 2026-12-05: refinishing, then stairs
+       right away, ended with the stain over the stairs). */
+    var gen = 0;
+    function to(next, cb, my) {
+      if (my !== gen) return;
       finishNow();
       var cur = target;
       var instant = reduce.matches || opts.instant;
-      var run = function (kind, cells, t, done) { target = t; begin(kind, cells, t, done); };
+      var live = function (fn) { return fn && function () { if (my === gen) fn(); }; };
+      var run = function (kind, cells, t, done) { if (my !== gen) return; target = t; begin(kind, cells, t, live(done)); };
       if (!next) { // back to the real floor
         if (!cur) { if (cb) cb(); return; }
         if (instant || cur.kind !== 'floor' || cur.v === 'bare' || cur.v === 'stain') return run('fade', [{ q: [[0, 0], [bw, 0], [bw, bh], [0, bh]], t: 0, d: instant ? 0.25 : 0.45 }], null, cb);
@@ -317,9 +324,9 @@
         });
       }
       var v = next.v;
-      if (cur && cur.kind === 'stairs') return to(null, function () { to(next, cb); });
+      if (cur && cur.kind === 'stairs') return to(null, function () { to(next, cb, my); }, my);
       if (v === 'stain') { // refinishing: the real boards, sanded pass by pass, then the stain
-        if (cur && cur.kind === 'floor' && cur.v !== 'bare' && cur.v !== 'stain') return to(null, function () { to(next, cb); });
+        if (cur && cur.kind === 'floor' && cur.v !== 'bare' && cur.v !== 'stain') return to(null, function () { to(next, cb, my); }, my);
         return Promise.all([need('bare'), need('stain')]).then(function () {
           if (instant) return run('fade', full, next, cb);
           var w = geo.sand.band;
@@ -336,9 +343,10 @@
       });
     }
     this.to = function (next, cb) {
-      if (!geo) return self.ready.then(function () { self.to(next, cb); });
+      var my = ++gen;
+      if (!geo) return self.ready.then(function () { if (my === gen) self.to(next, cb); });
       if (!visible && !opts.always) { queue = [next, cb]; return Promise.resolve(); }
-      return Promise.resolve(to(next, cb));
+      return Promise.resolve(to(next, cb, my));
     };
     this.current = function () { return target; };
     this.busy = function () { return !!anim; };
