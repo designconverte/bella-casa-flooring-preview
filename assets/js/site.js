@@ -248,7 +248,7 @@
     });
   });
 
-  /* ═════ 3 · before & after: the line sweeps each real job with the scroll; dragging takes over ═════ */
+  /* ═════ 3 · before & after: the line sweeps each real job with the scroll; a mouse drag takes over (touch: scroll only) ═════ */
   (function () {
     var sec = $('.work'), pin = $('[data-ba-pin]'), ba = $('[data-ba]');
     if (!sec || !pin || !ba) return;
@@ -292,7 +292,8 @@
     var dragging = false;
     function fromX(x) { var r = ba.getBoundingClientRect(); return clamp((x - r.left) / r.width, 0, 1); }
     ba.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('[data-ba-zoom]')) return;
+      // only a mouse drags: on touch the thumb is scrolling the page, never comparing (user 2026-12-04)
+      if (e.pointerType !== 'mouse' || e.target.closest('[data-ba-zoom]')) return;
       dragging = true; manual = fromX(e.clientX); manualAt = window.scrollY; show(cur, manual);
       if (e.pointerType === 'mouse') ba.setPointerCapture(e.pointerId);
     });
