@@ -103,6 +103,8 @@
       if (one(form, 'when')) parts.push('When: ' + one(form, 'when'));
       var dateF = $('[data-date-field]', form), dateI = form.querySelector('[name="date_note"]');
       if (dateF) dateF.hidden = one(form, 'when') !== 'I have a date';
+      // a hidden date is not an answer: disabled fields are not sent
+      if (dateI && dateF) dateI.disabled = dateF.hidden;
       if (dateI && dateF && !dateF.hidden && dateI.value.trim()) parts.push('Date: ' + dateI.value.trim());
       var notes = form.querySelector('[name="notes"]');
       if (notes && notes.value.trim()) parts.push('Notes: ' + notes.value.trim().replace(/\s+/g, ' '));

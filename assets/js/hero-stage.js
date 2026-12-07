@@ -64,7 +64,9 @@
     var amber = getComputedStyle(fig).getPropertyValue('--bc-amber').trim() || '#F4A71D';
     this.onState = opts.onState || function () {};
 
-    this.ready = (opts.geo ? Promise.resolve(opts.geo) : fetch(STAGE_URL + 'stage.json').then(function (r) { return r.json(); }))
+    // stage.json is revalidated on every load (cheap 304): an old cached geometry over a new hero photo shifts the
+    // re-laid floor off the room (seen 2026-12-05 when the phone crop changed)
+    this.ready = (opts.geo ? Promise.resolve(opts.geo) : fetch(STAGE_URL + 'stage.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }))
       .then(function (g) { geo = g; layout(); });
 
     function assetKey() { return (desk.matches || bw * dpr > 1300) ? 'd' : 'm'; }

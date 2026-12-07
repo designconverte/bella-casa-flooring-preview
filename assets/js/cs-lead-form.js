@@ -1,8 +1,10 @@
 /*!
- * cs-lead-form.js v0.2.0 · lead form
+ * cs-lead-form.js v0.3.0 · lead form
  *
  * Aprimora todo form[data-cs-form] da página (modos "steps" e "single"): validação, máscara de
  * telefone, foco gerenciado, eventos cs:* em document e envio JSON para o lead.php (mesma origem).
+ * v0.3.0: respostas estruturadas ([data-cs-answer="<chave>"] → answers) e o tipo do form
+ * (data-cs-form-type → form_type), para o CRM receber cada resposta numa chave própria.
  * Script clássico (IIFE), ES2020, zero dependências. Ordem de carga (defer):
  *   cs-config.js → cs-track.js → cs-lead-form.js → site.js
  *
@@ -17,7 +19,7 @@
   'use strict';
 
   // ── Constantes do contrato ────────────────────────────────────────────────
-  const VERSION = '0.2.0';
+  const VERSION = '0.3.0';
   const PREVIEW_MESSAGE = 'Preview: nothing was sent.';
   const SUBMIT_TIMEOUT_MS = 10000; // falha de rede ou timeout (10 s)
   const REDIRECT_DELAY_MS = 350; // redireciona após ~350 ms (tempo para o tracking disparar)
@@ -27,6 +29,10 @@
   const VALIDATED_FIELDS = ['zip', 'service', 'details', 'name', 'phone', 'email'];
   const PAYLOAD_FIELDS = ['zip', 'service', 'details', 'name', 'phone', 'email', 'sms_consent'];
   const STEP_NAMES = { 1: 'zip', 2: 'service', 3: 'contact' };
+  const ANSWER_KEY_RE = /^[a-z][a-z0-9_]{0,39}$/; // chave de [data-cs-answer]
+  const ANSWER_MAX = 1000; // o servidor aplica o limite de cada resposta (answers.<chave>.max)
+  const ANSWERS_MAX = 24;
+  const FORM_TYPE_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
   const NAME_MIN = 2;
   const NAME_MAX = 100;
   const EMAIL_MAX = 254;
@@ -233,9 +239,35 @@
   }
 
   /**
+   * Respostas estruturadas: só chaves `^[a-z][a-z0-9_]{0,39}$`, valores string (array vira "a, b"),
+   * espaços aparados, vazios fora, no máximo 24 chaves. A ordem de chegada é mantida.
+   */
+  function sanitizeAnswers(input) {
+    const out = {};
+    if (!isPlainObject(input)) return out;
+    let count = 0;
+    Object.keys(input).forEach((key) => {
+      if (count >= ANSWERS_MAX || !ANSWER_KEY_RE.test(key)) return;
+      const raw = input[key];
+      const value = (Array.isArray(raw) ? raw.map(toStr).map((v) => v.trim()).filter(Boolean).join(', ') : toStr(raw))
+        .trim()
+        .slice(0, ANSWER_MAX);
+      if (!value) return;
+      out[key] = value;
+      count += 1;
+    });
+    return out;
+  }
+
+  function sanitizeFormType(value) {
+    const type = toStr(value).trim().toLowerCase();
+    return FORM_TYPE_RE.test(type) ? type : '';
+  }
+
+  /**
    * Corpo do POST, campo a campo.
-   * @param {object} input { formId, values, hasSmsField, smsConsentVersion, pageUrl, referrer,
-   *                         eventId, attribution, startedAt, clientTs }
+   * @param {object} input { formId, formType, values, answers, hasSmsField, smsConsentVersion, pageUrl,
+   *                         referrer, eventId, attribution, startedAt, clientTs }
    */
   function buildPayload(input) {
     const data = isPlainObject(input) ? input : {};
@@ -244,6 +276,7 @@
     const sms = values.sms_consent === 'yes' || values.sms_consent === 'no' ? values.sms_consent : null;
     return {
       form_id: toStr(data.formId),
+      form_type: sanitizeFormType(data.formType),
       zip: toStr(values.zip).trim(),
       service: toStr(values.service).trim(),
       details: toStr(values.details).trim(),
@@ -252,6 +285,7 @@
       email: toStr(values.email).trim(),
       sms_consent: data.hasSmsField ? sms : null,
       sms_consent_text_version: data.hasSmsField ? toStr(data.smsConsentVersion).trim() || null : null,
+      answers: sanitizeAnswers(data.answers),
       page_url: toStr(data.pageUrl),
       referrer: toStr(data.referrer),
       event_id: toStr(data.eventId),
@@ -269,12 +303,16 @@
     return id && id.length <= LEAD_ID_MAX ? id : null;
   }
 
-  /** Só campos do contrato; o honeypot e chaves desconhecidas nunca viram erro visível. */
+  /**
+   * Só campos do contrato e respostas (`answers.<chave>`); o honeypot e chaves desconhecidas nunca viram
+   * erro visível.
+   */
   function pickFieldErrors(errors) {
     const picked = {};
     if (!isPlainObject(errors)) return picked;
-    PAYLOAD_FIELDS.forEach((field) => {
-      if (!Object.prototype.hasOwnProperty.call(errors, field)) return;
+    Object.keys(errors).forEach((field) => {
+      const isAnswer = field.indexOf('answers.') === 0 && ANSWER_KEY_RE.test(field.slice(8));
+      if (!isAnswer && PAYLOAD_FIELDS.indexOf(field) === -1) return;
       const code = errors[field];
       if (code == null || code === false) return;
       picked[field] = toStr(code) || 'invalid';
@@ -414,6 +452,8 @@
     sanitizeAttribution,
     readAttribution,
     stripHash,
+    sanitizeAnswers,
+    sanitizeFormType,
     buildPayload,
     normalizeLeadId,
     pickFieldErrors,
@@ -540,6 +580,23 @@
         return checked ? checked.value : '';
       }
       return els[0].value;
+    }
+
+    /**
+     * [data-cs-answer="<chave>"] do form: radio/checkbox marcados e campos de texto/select com valor. Campo
+     * `disabled` não conta (a página desabilita a resposta que ficou escondida). Vários marcados = lista.
+     */
+    function readAnswers() {
+      const answers = {};
+      Array.from(form.querySelectorAll('[data-cs-answer]')).forEach((el) => {
+        const key = el.getAttribute('data-cs-answer');
+        if (!ANSWER_KEY_RE.test(key || '') || el.disabled) return;
+        if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) return;
+        const value = toStr(el.value).trim();
+        if (!value) return;
+        answers[key] = answers[key] ? [].concat(answers[key], value) : value;
+      });
+      return answers;
     }
 
     function stepOfElement(el) {
@@ -849,7 +906,9 @@
       });
       const payload = buildPayload({
         formId,
+        formType: form.getAttribute('data-cs-form-type'),
         values,
+        answers: readAnswers(),
         hasSmsField: hasField('sms_consent'),
         smsConsentVersion: settings.smsConsentVersion,
         pageUrl: stripHash(window.location.href),
