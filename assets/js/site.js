@@ -106,6 +106,15 @@
       // a hidden date is not an answer: disabled fields are not sent
       if (dateI && dateF) dateI.disabled = dateF.hidden;
       if (dateI && dateF && !dateF.hidden && dateI.value.trim()) parts.push('Date: ' + dateI.value.trim());
+      // service pages: quick questions that belong to one service. Another service (or the showroom path) hides them,
+      // and a hidden question is not an answer: disabled fields are not sent
+      $$('[data-for-service]', form).forEach(function (g) {
+        var on = !shop() && g.getAttribute('data-for-service').split(' ').indexOf(svcOf(form)) > -1;
+        if (g.hidden === on) g.hidden = !on;
+        $$('input, select, textarea', g).forEach(function (i) { i.disabled = !on; });
+        var picked = on ? $$('input:checked', g).map(function (i) { return i.value; }) : [];
+        if (picked.length) parts.push(g.getAttribute('data-detail') + ': ' + picked.join(', '));
+      });
       var notes = form.querySelector('[name="notes"]');
       if (notes && notes.value.trim()) parts.push('Notes: ' + notes.value.trim().replace(/\s+/g, ' '));
       parts.push('Text messages: ' + (one(form, 'sms_consent') || 'unanswered'));
@@ -480,6 +489,25 @@
     }, { rootMargin: isDesktop() ? '-45% 0px -45% 0px' : '-58% 0px -30% 0px' });
     steps.forEach(function (s) { sio.observe(s); });
     show(1);
+  })();
+
+  /* ═════ LVP page · the package taken apart: the cross-section at the wall follows the pieces (the floor, rip-out and
+     haul-away, the planks clicked in one by one, new shoe and trim). Armed only below the fold; the finished drawing is
+     the default (no JS, reduced motion, landing in the middle of it) ═════ */
+  (function () {
+    var fig = $('[data-kit]'), pieces = $$('[data-kit-i]'), sec = fig && fig.closest('.kit');
+    if (!fig || !pieces.length || reduce || !('IntersectionObserver' in window) || !below(sec)) return;
+    function at(k) {
+      fig.setAttribute('data-at', String(k));
+      pieces.forEach(function (p, i) { p.classList.toggle('is-on', i < k); p.classList.toggle('is-now', i === k - 1); });
+    }
+    sec.classList.add('is-live');
+    fig.classList.add('is-live');
+    at(0);
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) at(+e.target.getAttribute('data-kit-i')); });
+    }, { rootMargin: isDesktop() ? '-45% 0px -45% 0px' : '-58% 0px -30% 0px' });
+    pieces.forEach(function (p) { io.observe(p); });
   })();
 
   /* ═════ lightbox (work photos, commercial jobs): arrows, keys, swipe; Esc returns the focus ═════ */
