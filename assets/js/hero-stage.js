@@ -470,6 +470,17 @@
     stain: ['Preview · This room’s boards, darker stain', ' · Refinishing keeps the same boards'],
     stairs: ['A Bella Casa job · stairs & trim', '']
   };
+  /* page options (all optional; the home and the LVP page set none of them):
+     data-stage-real="hardwood"  that option IS the real floor of the photo here (no preview laid over a real floor
+                                 of the same material: the hardwood page)
+     data-stage-demo="hardwood"  the floor of the first-visit demo (default lvp)
+     data-cap-<state> / data-cap-<state>-more  the caption of a state on this page */
+  var REAL = fig.getAttribute('data-stage-real') || '';
+  var DEMO = fig.getAttribute('data-stage-demo') || 'lvp';
+  Object.keys(CAP).forEach(function (k) {
+    var a = fig.getAttribute('data-cap-' + k), b = fig.getAttribute('data-cap-' + k + '-more');
+    if (a !== null) CAP[k] = [a, b !== null ? b : CAP[k][1]];
+  });
   var MORE = { measure: ' · We measure the rooms at your visit', price: ' · The whole job priced before we leave' };
   var phase = 'pick', lastKey = 'real', lastMeasure = '';
   function setCap(key) {
@@ -488,6 +499,7 @@
   function stateFor(service) {
     var k = SERVICE[service];
     if (!k) return undefined;
+    if (k === REAL) return null;
     if (k === 'stairs') return { kind: 'stairs' };
     if (k === 'refinish') return { kind: 'floor', v: 'stain' };
     return { kind: 'floor', v: k };
@@ -498,7 +510,7 @@
     userPicked = true;
     stopDemo();
     var s = ensure();
-    if (next.v === 'stain') setCap('bare'); else setCap(keyOf(next));
+    if (next && next.v === 'stain') setCap('bare'); else setCap(keyOf(next));
     s.to(next, function () { setCap(keyOf(s.current())); syncMeasure(); });
   }
   form.addEventListener('change', function (e) {
@@ -529,21 +541,23 @@
   }
   if ('MutationObserver' in window) new MutationObserver(function () { syncMeasure(); }).observe(form, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
 
-  /* the first visit: after the page is painted, the real floor is re-laid once with LVP (the most asked-for job),
-     held, and the real hardwood comes back. No tap needed; never with reduced motion or Save-Data. */
+  /* the first visit: after the page is painted, the real floor is re-laid once with LVP (the most asked-for job; on
+     the hardwood page, a lighter hardwood), held, and the real hardwood comes back. No tap needed; never with reduced
+     motion or Save-Data. */
   function stopDemo() { if (demoTile) demoTile.classList.remove('is-demo'); demoTile = null; }
   function demo() {
     if (userPicked || reduce.matches || (navigator.connection && navigator.connection.saveData)) return;
     var s = ensure();
-    s.ready.then(function () { return s.need('lvp'); }).then(function () {
+    s.ready.then(function () { return s.need(DEMO); }).then(function () {
       if (userPicked) return;
       var r = fig.getBoundingClientRect();
       if (r.bottom < 0 || r.top > window.innerHeight) return;
-      var inp = form.querySelector('input[name="service"][value="all-inclusive-lvp-installation"]');
+      var svc = Object.keys(SERVICE).filter(function (k) { return SERVICE[k] === DEMO; })[0];
+      var inp = form.querySelector('input[name="service"][value="' + svc + '"]');
       demoTile = inp && inp.closest('.tile');
       if (demoTile) demoTile.classList.add('is-demo');
-      setCap('lvp');
-      s.to({ kind: 'floor', v: 'lvp' }, function () {
+      setCap(DEMO);
+      s.to({ kind: 'floor', v: DEMO }, function () {
         if (userPicked) return;
         setTimeout(function () {
           if (userPicked) return;
@@ -560,5 +574,6 @@
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
   // a service already checked (back/forward cache, a CTA from another section before the load)
   var pre = form.querySelector('input[name="service"]:checked');
-  if (pre && SERVICE[pre.value]) { userPicked = true; if (document.readyState === 'complete') pick(pre.value); else window.addEventListener('load', function () { pick(pre.value); }); }
+  // (on a page where that option is the real floor itself, nothing to lay: the demo still runs)
+  if (pre && SERVICE[pre.value] && stateFor(pre.value) !== null) { userPicked = true; if (document.readyState === 'complete') pick(pre.value); else window.addEventListener('load', function () { pick(pre.value); }); }
 })();

@@ -236,7 +236,17 @@
         var r = heroForm.querySelector('input[name="service"][value="' + o.service + '"]');
         if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); flashTile(r); var zz = heroForm.querySelector('[name="zip"]'); if (zz && !zz.value) zz.focus({ preventScroll: true }); }
       } else if (onStep1) { var f0 = heroForm.querySelector(o.zip ? '[data-cs-step="1"] [data-cs-next]' : '[name="service"]'); if (f0) f0.focus({ preventScroll: true }); }
+      if (o.answer) answer(o.answer);
     }, wait);
+  }
+  // a quick question of step 2 answered from another section ("name=value", e.g. the solid / engineered boards of the
+  // hardwood page): checked in both forms, so step 2 opens with it already picked (still changeable, still optional)
+  function answer(a) {
+    var k = a.indexOf('='), name = a.slice(0, k), val = a.slice(k + 1);
+    [heroForm, finalForm].forEach(function (f) {
+      var i = f && $$('input[name="' + name + '"]', f).filter(function (x) { return x.value === val; })[0];
+      if (i) { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
   }
   // the option chosen elsewhere lands checked in step 1, with a short pulse so the eye finds it
   function flashTile(r) {
@@ -249,7 +259,7 @@
     a.addEventListener('click', function (e) {
       if (a.hasAttribute('data-menu-link')) return;
       e.preventDefault();
-      goEstimate({ service: a.getAttribute('data-service') || '', origin: a.getAttribute('data-origin') || '' });
+      goEstimate({ service: a.getAttribute('data-service') || '', origin: a.getAttribute('data-origin') || '', answer: a.getAttribute('data-answer') || '' });
     });
   });
   $$('[data-shop-book]').forEach(function (b) {
@@ -458,6 +468,10 @@
   arm($('[data-trip]'), $$('[data-trip] .trip__p'), { stagger: isDesktop() ? 160 : 0, margin: '0px 0px -12% 0px' });
   arm($('.shop'), [], { margin: '0px 0px -30% 0px' });
   arm($('.com'), $$('.com__list li'), {});
+  // hardwood page: the two board ends assemble (solid: the rings run through; engineered: the plies, then the top layer)
+  arm($('[data-hwtype]'), $$('[data-hwtype] .hwboard'), { stagger: isDesktop() ? 220 : 0, margin: '0px 0px -22% 0px' });
+  // hardwood page, the showroom: the small store photos slide out like samples pulled from a rack
+  arm($('[data-rack]'), $$('[data-rack] .shop__s'), { stagger: 150, margin: '0px 0px -10% 0px' });
 
   /* ═════ 4 · the visit: the large real media follows the steps (the visit, then install day) ═════ */
   (function () {
@@ -508,6 +522,104 @@
       es.forEach(function (e) { if (e.isIntersecting) at(+e.target.getAttribute('data-kit-i')); });
     }, { rootMargin: isDesktop() ? '-45% 0px -45% 0px' : '-58% 0px -30% 0px' });
     pieces.forEach(function (p) { io.observe(p); });
+  })();
+
+  /* ═════ hardwood page · carpet out, hardwood in: ONE real job in four photos, each change made the way the work goes
+     (canvas 2D, only while a change runs; at rest the photo itself is on screen):
+       → 2  the boards go in where the carpet was, from the near side, the ends staggered like the lacing in photo 2
+       → 3  the same floor from the other end, row by row
+       → 4  the finish, in passes along the boards, there and back
+     Going back = a plain crossfade. Reduced motion / no canvas: a plain swap. No JS: the four photos in a grid. ═════ */
+  (function () {
+    var frame = $('[data-hwjob]'), steps = $$('[data-hwjob-i]'), sec = frame && frame.closest('.hwjob');
+    if (!frame || !steps.length || !('IntersectionObserver' in window)) return;
+    var phs = $$('[data-hwjob-ph]', frame), imgs = phs.map(function (f) { return $('img', f); });
+    var cv = $('canvas', frame), ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+    var nEl = $('[data-hwjob-n]', frame), nameEl = $('[data-hwjob-name]', frame), bars = $$('.hwjob__bar i', frame);
+    var cur = 1, anim = null;
+    sec.classList.add('is-live');
+    imgs.forEach(function (im) { if (im) im.loading = 'eager'; });
+    function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    function cover(im, w, h) {
+      var iw = im.naturalWidth, ih = im.naturalHeight, s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s;
+      ctx.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    }
+    function shape(kind, p, w, h) {
+      var i, n;
+      ctx.beginPath();
+      if (kind === 'lace') { // boards from the near side up, staggered ends
+        n = w < 600 ? 16 : 30;
+        for (i = 0; i < n; i++) {
+          var d = rnd(i) * 0.42, q = clamp((p - d) / (1 - 0.42), 0, 1), bw = w / n, len = h * 1.04 * (1 - Math.pow(1 - q, 2));
+          ctx.rect(i * bw - 0.5, h - len, bw + 1, len);
+        }
+      } else if (kind === 'rows') { // row by row, each row run in from one side
+        n = 9;
+        for (i = 0; i < n; i++) {
+          var q2 = clamp((p * (n + 2) - i) / 3, 0, 1), rh = h / n;
+          ctx.rect(w - w * q2, i * rh - 0.5, w * q2, rh + 1);
+        }
+      } else { // passes along the boards, there and back
+        n = w < 600 ? 5 : 7;
+        for (i = 0; i < n; i++) {
+          var q3 = clamp(p * n - i, 0, 1), pw = w / n, ph = h * q3;
+          ctx.rect(i * pw - 0.5, i % 2 ? 0 : h - ph, pw + 1, ph);
+        }
+      }
+      ctx.clip();
+    }
+    function label(k) {
+      steps.forEach(function (s, i) { s.classList.toggle('is-on', i < k); s.classList.toggle('is-now', i === k - 1); });
+      if (nEl) nEl.textContent = '0' + k;
+      if (nameEl) nameEl.textContent = steps[k - 1].getAttribute('data-name');
+    }
+    function mark(k) {
+      phs.forEach(function (f, i) { f.classList.toggle('is-on', i === k - 1); });
+      bars.forEach(function (b, i) { b.classList.toggle('is-on', i < k); });
+      label(k);
+    }
+    function stop() {
+      if (!anim) return;
+      cancelAnimationFrame(anim.raf);
+      anim = null;
+      cv.classList.toggle('is-on', false);
+    }
+    function ready(im) { return im && im.complete && im.naturalWidth > 0; }
+    function go(k) {
+      if (k === cur) return;
+      var from = imgs[cur - 1], to = imgs[k - 1], fwd = k === cur + 1;
+      stop();
+      cur = k;
+      if (reduce || !ctx || !fwd || !ready(from) || !ready(to)) { mark(k); return; }
+      var kind = k === 2 ? 'lace' : k === 3 ? 'rows' : 'pass', dur = kind === 'pass' ? 1500 : 1250;
+      var r = frame.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.round(r.width), h = Math.round(r.height), t0 = 0;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      anim = { raf: 0 };
+      // the name and the count change now; the photo underneath is swapped when the change is done
+      label(k);
+      function tick(now) {
+        if (!anim) return;
+        if (!t0) t0 = now;
+        var p = clamp((now - t0) / dur, 0, 1);
+        ctx.clearRect(0, 0, w, h);
+        cover(from, w, h);
+        ctx.save(); shape(kind, p, w, h); cover(to, w, h); ctx.restore();
+        if (p === 0 || !cv.classList.contains('is-on')) cv.classList.toggle('is-on', true);
+        bars.forEach(function (b, i) { b.classList.toggle('is-on', i < k - 1 || (i === k - 1 && p > 0.5)); });
+        if (p < 1) { anim.raf = requestAnimationFrame(tick); return; }
+        mark(k);
+        anim = null;
+        requestAnimationFrame(function () { if (!anim) cv.classList.toggle('is-on', false); });
+      }
+      anim.raf = requestAnimationFrame(tick);
+    }
+    mark(1);
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) go(+e.target.getAttribute('data-hwjob-i')); });
+    }, { rootMargin: isDesktop() ? '-45% 0px -45% 0px' : '-62% 0px -26% 0px' });
+    steps.forEach(function (s) { io.observe(s); });
   })();
 
   /* ═════ lightbox (work photos, commercial jobs): arrows, keys, swipe; Esc returns the focus ═════ */
@@ -718,6 +830,7 @@
         var href = a.getAttribute('href') || '';
         var id = href.indexOf('#') > -1 ? href.slice(href.indexOf('#')) : '';
         close(false);
+        if (a.hasAttribute('data-service')) { e.preventDefault(); goEstimate({ service: a.getAttribute('data-service') }); return; }
         if (a.hasAttribute('data-go-estimate')) { e.preventDefault(); goEstimate({}); return; }
         if (id && $(id)) { e.preventDefault(); scrollToY(function () { return $(id).getBoundingClientRect().top + window.scrollY - hdrH() - 8; }); }
       });
@@ -728,10 +841,22 @@
   $$('.hdr__nav a[href^="/#"], .ftr a[href^="/#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var id = a.getAttribute('href').slice(1), el = $(id);
-      if (!el || a.hasAttribute('data-go-estimate')) return;
+      if (!el || a.hasAttribute('data-go-estimate') || a.hasAttribute('data-service')) return;
       e.preventDefault();
       scrollToY(function () { return el.getBoundingClientRect().top + window.scrollY - hdrH() - 8; });
     });
+  });
+
+  /* ── header "Services": the list of the 4 services (built pages = links; the rest open the form) ── */
+  $$('[data-subnav]').forEach(function (li) {
+    var btn = $('.hdr__sub-btn', li);
+    if (!btn) return;
+    var set = function (on) { li.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    btn.addEventListener('click', function () { set(!li.classList.contains('is-open')); });
+    li.addEventListener('keydown', function (e) { if (e.key === 'Escape' && li.classList.contains('is-open')) { set(false); btn.focus(); } });
+    li.addEventListener('focusout', function (e) { if (!li.contains(e.relatedTarget)) set(false); });
+    document.addEventListener('click', function (e) { if (!li.contains(e.target)) set(false); });
+    $$('a', li).forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
   });
 
   /* thank-you: the showroom path gets its own title */
@@ -760,7 +885,7 @@
     });
     // the sample boards come out of the rack one after the other (desktop list)
     if (isDesktop()) {
-      var boards = $$('.board');
+      var boards = $$('.boards .board');
       if (boards.length && below(boards[0])) gsap.from(boards, { x: 40, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.09, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.boards', start: 'top 85%', once: true } });
     }
     var stars = $$('.rate__asof .stars i');

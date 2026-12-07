@@ -30,8 +30,8 @@ window.CS_CONFIG = {
     outOfArea: 'accept-with-message'
   },
   tracking: {
-    mode: 'off',
-    ga4: null,
+    mode: 'direct',
+    ga4: 'G-1WV79VLBJ3',
     metaPixel: null,
     googleAds: null,
     gtm: null,
