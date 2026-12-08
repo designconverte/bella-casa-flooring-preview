@@ -461,6 +461,8 @@
   arm($('.com'), $$('.com__list li'), {});
   // hardwood page: the two board ends assemble (solid: the rings run through; engineered: the plies, then the top layer)
   arm($('[data-hwtype]'), $$('[data-hwtype] .hwboard'), { stagger: isDesktop() ? 220 : 0, margin: '0px 0px -22% 0px' });
+  // refinishing page, the dust chapter: the tape line runs along the top, then the plastic drops from it
+  arm($('.rfdust__grid'), $$('[data-sheet]'), { margin: '0px 0px -25% 0px' });
   // hardwood page, the showroom: the small store photos slide out like samples pulled from a rack
   arm($('[data-rack]'), $$('[data-rack] .shop__s'), { stagger: 150, margin: '0px 0px -10% 0px' });
 
@@ -520,14 +522,19 @@
        → 2  the boards go in where the carpet was, from the near side, the ends staggered like the lacing in photo 2
        → 3  the same floor from the other end, row by row
        → 4  the finish, in passes along the boards, there and back
-     Going back = a plain crossfade. Reduced motion / no canvas: a plain swap. No JS: the four photos in a grid. ═════ */
+     Going back = a plain crossfade. Reduced motion / no canvas: a plain swap. No JS: the four photos in a grid.
+     Refinishing page: the same engine, three photos of one floor, the changes named in data-hwjob-kinds ("pass,coat"):
+       → 2  the sander in passes along the boards, there and back
+       → 3  the finish laid from the far wall back to the door, band by band, like the crew walking out of the room
+     Stairs page: four photos of one house ("steps,rows,steps"): the steps rise into place from the bottom one up, the
+     floor around them row by row, then the other steps of the house ═════ */
   (function () {
     var frame = $('[data-hwjob]'), steps = $$('[data-hwjob-i]'), sec = frame && frame.closest('.hwjob');
     if (!frame || !steps.length || !('IntersectionObserver' in window)) return;
     var phs = $$('[data-hwjob-ph]', frame), imgs = phs.map(function (f) { return $('img', f); });
     var cv = $('canvas', frame), ctx = cv && cv.getContext ? cv.getContext('2d') : null;
     var nEl = $('[data-hwjob-n]', frame), nameEl = $('[data-hwjob-name]', frame), bars = $$('.hwjob__bar i', frame);
-    var cur = 1, anim = null;
+    var cur = 1, anim = null, kinds = (frame.getAttribute('data-hwjob-kinds') || 'lace,rows,pass').split(',');
     sec.classList.add('is-live');
     imgs.forEach(function (im) { if (im) im.loading = 'eager'; });
     function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -549,6 +556,18 @@
         for (i = 0; i < n; i++) {
           var q2 = clamp((p * (n + 2) - i) / 3, 0, 1), rh = h / n;
           ctx.rect(w - w * q2, i * rh - 0.5, w * q2, rh + 1);
+        }
+      } else if (kind === 'steps') { // a staircase is done from the bottom step up: each step rises into place, then the next
+        n = w < 600 ? 5 : 6;
+        for (i = 0; i < n; i++) {
+          var q5 = clamp(p * (n + 1.2) - i, 0, 1), sh = h / n, rise = sh * (1 - Math.pow(1 - q5, 3));
+          ctx.rect(0, h - i * sh - rise - 0.5, w, rise + 1);
+        }
+      } else if (kind === 'coat') { // bands across the room from the far wall to the door, each one pulled across
+        n = w < 600 ? 5 : 7;
+        for (i = 0; i < n; i++) {
+          var q4 = clamp(p * (n + 1.5) - i * 1.1, 0, 1), bh = h / n;
+          ctx.rect(i % 2 ? w - w * q4 : 0, i * bh - 0.5, w * q4, bh + 1);
         }
       } else { // passes along the boards, there and back
         n = w < 600 ? 5 : 7;
@@ -582,7 +601,7 @@
       stop();
       cur = k;
       if (reduce || !ctx || !fwd || !ready(from) || !ready(to)) { mark(k); return; }
-      var kind = k === 2 ? 'lace' : k === 3 ? 'rows' : 'pass', dur = kind === 'pass' ? 1500 : 1250;
+      var kind = kinds[k - 2] || 'pass', dur = kind === 'pass' || kind === 'coat' || kind === 'steps' ? 1500 : 1250;
       var r = frame.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
       var w = Math.round(r.width), h = Math.round(r.height), t0 = 0;
       cv.width = w * dpr; cv.height = h * dpr;
@@ -611,6 +630,88 @@
       es.forEach(function (e) { if (e.isIntersecting) go(+e.target.getAttribute('data-hwjob-i')); });
     }, { rootMargin: isDesktop() ? '-45% 0px -45% 0px' : '-62% 0px -26% 0px' });
     steps.forEach(function (s) { io.observe(s); });
+  })();
+
+  /* ═════ refinishing page · stain samples on a client's floor: the samples are brushed in one after the other, left to
+     right, each name written below it (the amber outline passes each square once, armed only below the fold); then the
+     visitor taps a sample (the square or its name) and the other samples step back under a light veil (the floor around
+     the picked one stays as it is). Reduced motion: no pass, the tap still works. No JS: the photo and the list of names ═════ */
+  (function () {
+    var box = $('[data-rfstain]');
+    if (!box) return;
+    var qs = $$('[data-rfs-q]', box), chips = $$('[data-rfs]', box), now = $('[data-rfs-now]', box);
+    var names = chips.map(function (c) { return c.lastChild.textContent; }), on = 0;
+    function pick(k) {
+      on = on === k ? 0 : k;
+      qs.forEach(function (q, i) { q.classList.toggle('is-on', i === on - 1); });
+      chips.forEach(function (c, i) { c.setAttribute('aria-pressed', i === on - 1 ? 'true' : 'false'); });
+      box.classList.toggle('has-pick', !!on);
+      if (now) now.textContent = on ? '0' + on + ' · ' + names[on - 1] : 'Tap a sample to see its name.';
+    }
+    chips.forEach(function (c) { c.addEventListener('click', function () { pick(+c.getAttribute('data-rfs')); }); });
+    qs.forEach(function (q) { q.addEventListener('click', function () { pick(+q.getAttribute('data-rfs-q')); }); });
+    box.classList.add('is-live');
+    if (reduce || !('IntersectionObserver' in window) || !below(box)) return;
+    box.classList.add('is-armed');
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      qs.forEach(function (q, i) {
+        setTimeout(function () {
+          q.classList.add('is-brush');
+          if (chips[i]) chips[i].classList.add('is-in');
+          setTimeout(function () { q.classList.toggle('is-brush', false); }, 620);
+        }, 250 + i * 380);
+      });
+      setTimeout(function () { box.classList.toggle('is-armed', false); }, 250 + qs.length * 380 + 700);
+    }, { rootMargin: '0px 0px -30% 0px' });
+    io.observe($('.rfstain__ph', box) || box);
+  })();
+
+  /* ═════ stairs page · the edges where the floor ends, on one real photo: an amber line runs along each edge, one after
+     the other, the way each edge is marked along the piece before it is cut (armed only below the fold; the drawn photo is
+     the default). A tap on an edge (on the photo or in the list) brings the photo close to it and says what it is; the
+     same tap again goes back to the whole photo. Reduced motion: no run, no animated zoom (the tap still works) ═════ */
+  (function () {
+    var box = $('[data-stedge]');
+    if (!box) return;
+    var zoom = $('[data-ste-zoom]', box), now = $('[data-ste-now]', box);
+    var items = $$('[data-ste]', box), lines = $$('[data-ste-l]', box), pins = $$('[data-ste-pin]', box);
+    var names = items.map(function (b) { return $('strong', b).textContent; }), idle = now ? now.textContent : '', on = 0;
+    function pick(k) {
+      on = on === k ? 0 : k;
+      items.forEach(function (b, i) { b.setAttribute('aria-pressed', i === on - 1 ? 'true' : 'false'); });
+      lines.forEach(function (l, i) { l.classList.toggle('is-on', i === on - 1); });
+      pins.forEach(function (g, i) { g.classList.toggle('is-on', i === on - 1); });
+      box.classList.toggle('has-pick', !!on);
+      if (zoom) {
+        var o = on ? (items[on - 1].getAttribute('data-ste-o') || '50 50').split(' ') : null;
+        if (o) zoom.style.transformOrigin = o[0] + '% ' + o[1] + '%';
+        zoom.style.transform = o ? 'scale(1.6)' : '';
+      }
+      // picked from the list below the photo (phones): bring the photo back on screen first
+      var ph = $('.stedge__ph', box), r = ph && ph.getBoundingClientRect();
+      if (r && (r.top < hdrH() || r.bottom > window.innerHeight)) scrollToY(r.top + window.scrollY - hdrH() - 12);
+      if (now) now.textContent = on ? '0' + on + ' · ' + names[on - 1] : idle;
+    }
+    items.forEach(function (b) { b.addEventListener('click', function () { pick(+b.getAttribute('data-ste')); }); });
+    pins.forEach(function (g) { g.addEventListener('click', function () { pick(+g.getAttribute('data-ste-pin')); }); });
+    box.classList.add('is-live');
+    if (reduce || !('IntersectionObserver' in window) || !below(box)) return;
+    box.classList.add('is-armed');
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      lines.forEach(function (l, i) {
+        setTimeout(function () {
+          l.classList.add('is-run');
+          if (pins[i]) pins[i].classList.add('is-in');
+          if (items[i]) items[i].classList.add('is-in');
+        }, 250 + i * 650);
+      });
+      setTimeout(function () { box.classList.toggle('is-armed', false); lines.forEach(function (l) { l.classList.toggle('is-run', false); }); }, 250 + lines.length * 650 + 900);
+    }, { rootMargin: '0px 0px -30% 0px' });
+    io.observe($('.stedge__ph', box) || box);
   })();
 
   /* ═════ lightbox (work photos, commercial jobs): arrows, keys, swipe; Esc returns the focus ═════ */
