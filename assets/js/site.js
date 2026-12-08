@@ -79,7 +79,6 @@
   function tileImg(service) { var t = heroForm && heroForm.querySelector('input[value="' + service + '"]'); var img = t && t.closest('.tile') ? $('img', t.closest('.tile')) : null; return img ? (img.currentSrc || img.src) : ''; }
 
   forms.forEach(function (form) {
-    var details = $('[data-details]', form);
     var stepEls = $$('[data-cs-step]', form);
     var nowEl = $('[data-step-now]', form);
     var needErr = $('[data-need-error]', form);
@@ -93,32 +92,24 @@
         if (g.hidden === on) { g.hidden = !on; if (!on) $$('input', g).forEach(function (i) { i.checked = false; }); }
       });
     }
+    /* what the visitor sees decides what is sent: the lead form builds the question/answer summary from the visible,
+       enabled questions ([data-cs-question]); here we only show, hide and disable them */
     function compose() {
       sizesFor();
-      var parts = [];
-      var origin = form.querySelector('[data-origin-field]');
-      if (origin && origin.value) parts.push('Origin: ' + origin.value);
-      if (shop()) parts.push('Intent: Showroom visit first');
-      if (one(form, 'size')) parts.push('Size: ' + one(form, 'size'));
-      if (one(form, 'when')) parts.push('When: ' + one(form, 'when'));
       var dateF = $('[data-date-field]', form), dateI = form.querySelector('[name="date_note"]');
       if (dateF) dateF.hidden = one(form, 'when') !== 'I have a date';
       // a hidden date is not an answer: disabled fields are not sent
       if (dateI && dateF) dateI.disabled = dateF.hidden;
-      if (dateI && dateF && !dateF.hidden && dateI.value.trim()) parts.push('Date: ' + dateI.value.trim());
       // service pages: quick questions that belong to one service. Another service (or the showroom path) hides them,
       // and a hidden question is not an answer: disabled fields are not sent
       $$('[data-for-service]', form).forEach(function (g) {
         var on = !shop() && g.getAttribute('data-for-service').split(' ').indexOf(svcOf(form)) > -1;
         if (g.hidden === on) g.hidden = !on;
         $$('input, select, textarea', g).forEach(function (i) { i.disabled = !on; });
-        var picked = on ? $$('input:checked', g).map(function (i) { return i.value; }) : [];
-        if (picked.length) parts.push(g.getAttribute('data-detail') + ': ' + picked.join(', '));
       });
-      var notes = form.querySelector('[name="notes"]');
-      if (notes && notes.value.trim()) parts.push('Notes: ' + notes.value.trim().replace(/\s+/g, ' '));
-      parts.push('Text messages: ' + (one(form, 'sms_consent') || 'unanswered'));
-      if (details) details.value = parts.join(' | ').slice(0, 1000);
+      // the showroom path is an answer too ("Visit the showroom first"), only while it is on
+      var shopQ = $('[data-shop-question]', form);
+      if (shopQ) shopQ.hidden = !shop();
       if (ticket) {
         var zip = (form.querySelector('[name="zip"]') || {}).value || '';
         var svc = svcOf(form);

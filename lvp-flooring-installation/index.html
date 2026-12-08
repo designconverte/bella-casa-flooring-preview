@@ -124,7 +124,7 @@
     </div>
     <div class="hero__form" id="estimate" data-hero-form>
 
-<form class="qform qform--hero" id="quote-hero" data-cs-form="quote-hero" data-cs-form-type="service" data-cs-mode="steps" action="/bella-casa-flooring-preview/api/lead.php" method="post" novalidate aria-labelledby="qf-title-hero"
+<form class="qform qform--hero" id="quote-hero" data-cs-form="quote-hero" data-cs-form-type="service" data-cs-mode="steps" data-cs-details="qa" action="/bella-casa-flooring-preview/api/lead.php" method="post" novalidate aria-labelledby="qf-title-hero"
   data-cs-msg-network="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755."
   data-cs-msg-server="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755."
   data-cs-msg-rate="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755.">
@@ -165,11 +165,12 @@
     </div>
     <input type="hidden" name="form_origin" value="hero" data-origin-field>
     <button class="qshop" type="button" data-shop-path data-cta="hero-showroom-path" data-cta-location="hero-form">Rather pick your floor at the showroom first? <b>Start there <svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></b></button>
+    <div data-cs-question="Rather pick your floor at the showroom first?" data-shop-question hidden><input type="hidden" value="Visit the showroom first"></div>
   </div>
 
   <div class="qstep" data-cs-step="2" hidden>
     <p class="qstep__q">How big is the project?</p>
-    <fieldset class="field" data-need="size">
+    <fieldset class="field" data-need="size" data-cs-question="How big is the project?">
       <legend class="sr-only">Size of the project</legend>
       <div class="sizes" data-sizes="floor">
         <label class="size"><input type="radio" name="size" data-cs-answer="size" value="1-2 rooms"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="2"/><path d="M20 3v30M20 18h25"/><rect class="on" x="3" y="3" width="17" height="30"/></svg><span>1–2 rooms</span></span></label>
@@ -184,7 +185,7 @@
       </div>
       <p class="err" data-need-error hidden>Pick a rough size. "Not sure yet" works.</p>
     </fieldset>
-    <fieldset class="field" data-for-service="all-inclusive-lvp-installation" data-detail="Floor now">
+    <fieldset class="field" data-for-service="all-inclusive-lvp-installation" data-cs-question="What's on the floor now?">
       <legend class="lbl">What's on the floor now? <span class="opt">(optional)</span></legend>
       <div class="chips">
         <label class="chip-opt"><input type="radio" name="lvp_current_floor" data-cs-answer="lvp_current_floor" value="Carpet"><span>Carpet</span></label>
@@ -195,7 +196,7 @@
         <label class="chip-opt"><input type="radio" name="lvp_current_floor" data-cs-answer="lvp_current_floor" value="Something else"><span>Something else</span></label>
       </div>
     </fieldset>
-    <fieldset class="field" data-for-service="all-inclusive-lvp-installation" data-detail="Pick the LVP">
+    <fieldset class="field" data-for-service="all-inclusive-lvp-installation" data-cs-question="How would you like to pick your LVP?">
       <legend class="lbl">How would you like to pick your LVP? <span class="opt">(optional)</span></legend>
       <div class="chips">
         <label class="chip-opt"><input type="radio" name="lvp_pick" data-cs-answer="lvp_pick" value="Samples at my home"><span>Samples at my home</span></label>
@@ -203,7 +204,7 @@
         <label class="chip-opt"><input type="radio" name="lvp_pick" data-cs-answer="lvp_pick" value="I have one in mind"><span>I have one in mind</span></label>
       </div>
     </fieldset>
-    <fieldset class="field">
+    <fieldset class="field" data-cs-question="When would you like it done?">
       <legend class="lbl">When would you like it done? <span class="opt">(optional)</span></legend>
       <div class="chips">
         <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="As soon as possible"><span>As soon as possible</span></label>
@@ -212,15 +213,15 @@
         <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="Just planning"><span>Just planning</span></label>
       </div>
     </fieldset>
-    <div class="field" data-date-field hidden>
+    <div class="field" data-date-field data-cs-question="What's the date?" hidden>
       <label class="lbl" for="date-hero">What's the date? <span class="opt">(optional)</span></label>
       <input class="input" id="date-hero" name="date_note" data-cs-answer="target_date" maxlength="80" disabled placeholder="A move-in, guests, a sale…">
     </div>
-    <div class="field">
+    <div class="field" data-cs-question="Anything else?">
       <label class="lbl" for="notes-hero">Anything else? <span class="opt">(optional)</span></label>
       <textarea class="input input--area" id="notes-hero" name="notes" data-cs-answer="notes" rows="2" maxlength="600" placeholder="Which rooms, stairs, a basement…"></textarea>
     </div>
-    <input type="hidden" name="details" value="" data-details>
+    <input type="hidden" name="details" value="">
     <p class="err" data-cs-error-for="details" hidden>Something went wrong with your answers. Please pick them again.</p>
     <div class="qactions">
       <button class="btn btn--back" type="button" data-cs-back><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg>Back</button>
@@ -583,7 +584,7 @@
     </div>
     <div class="final__card" data-final-form>
 
-<form class="qform qform--final" id="quote-final" data-cs-form="quote-final" data-cs-form-type="service" data-cs-mode="steps" action="/bella-casa-flooring-preview/api/lead.php" method="post" novalidate aria-labelledby="qf-title-final"
+<form class="qform qform--final" id="quote-final" data-cs-form="quote-final" data-cs-form-type="service" data-cs-mode="steps" data-cs-details="qa" action="/bella-casa-flooring-preview/api/lead.php" method="post" novalidate aria-labelledby="qf-title-final"
   data-cs-msg-network="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755."
   data-cs-msg-server="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755."
   data-cs-msg-rate="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755.">
@@ -632,7 +633,7 @@
 
   <div class="qstep" data-cs-step="2" hidden>
     <p class="qstep__q">How big is the project?</p>
-    <fieldset class="field" data-need="size">
+    <fieldset class="field" data-need="size" data-cs-question="How big is the project?">
       <legend class="sr-only">Size of the project</legend>
       <div class="sizes" data-sizes="floor">
         <label class="size"><input type="radio" name="size" data-cs-answer="size" value="1-2 rooms"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="2"/><path d="M20 3v30M20 18h25"/><rect class="on" x="3" y="3" width="17" height="30"/></svg><span>1–2 rooms</span></span></label>
@@ -647,7 +648,7 @@
       </div>
       <p class="err" data-need-error hidden>Pick a rough size. "Not sure yet" works.</p>
     </fieldset>
-    <fieldset class="field" data-for-service="all-inclusive-lvp-installation" data-detail="Floor now">
+    <fieldset class="field" data-for-service="all-inclusive-lvp-installation" data-cs-question="What's on the floor now?">
       <legend class="lbl">What's on the floor now? <span class="opt">(optional)</span></legend>
       <div class="chips">
         <label class="chip-opt"><input type="radio" name="lvp_current_floor" data-cs-answer="lvp_current_floor" value="Carpet"><span>Carpet</span></label>
@@ -658,7 +659,7 @@
         <label class="chip-opt"><input type="radio" name="lvp_current_floor" data-cs-answer="lvp_current_floor" value="Something else"><span>Something else</span></label>
       </div>
     </fieldset>
-    <fieldset class="field" data-for-service="all-inclusive-lvp-installation" data-detail="Pick the LVP">
+    <fieldset class="field" data-for-service="all-inclusive-lvp-installation" data-cs-question="How would you like to pick your LVP?">
       <legend class="lbl">How would you like to pick your LVP? <span class="opt">(optional)</span></legend>
       <div class="chips">
         <label class="chip-opt"><input type="radio" name="lvp_pick" data-cs-answer="lvp_pick" value="Samples at my home"><span>Samples at my home</span></label>
@@ -666,7 +667,7 @@
         <label class="chip-opt"><input type="radio" name="lvp_pick" data-cs-answer="lvp_pick" value="I have one in mind"><span>I have one in mind</span></label>
       </div>
     </fieldset>
-    <fieldset class="field">
+    <fieldset class="field" data-cs-question="When would you like it done?">
       <legend class="lbl">When would you like it done? <span class="opt">(optional)</span></legend>
       <div class="chips">
         <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="As soon as possible"><span>As soon as possible</span></label>
@@ -675,15 +676,15 @@
         <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="Just planning"><span>Just planning</span></label>
       </div>
     </fieldset>
-    <div class="field" data-date-field hidden>
+    <div class="field" data-date-field data-cs-question="What's the date?" hidden>
       <label class="lbl" for="date-final">What's the date? <span class="opt">(optional)</span></label>
       <input class="input" id="date-final" name="date_note" data-cs-answer="target_date" maxlength="80" disabled placeholder="A move-in, guests, a sale…">
     </div>
-    <div class="field">
+    <div class="field" data-cs-question="Anything else?">
       <label class="lbl" for="notes-final">Anything else? <span class="opt">(optional)</span></label>
       <textarea class="input input--area" id="notes-final" name="notes" data-cs-answer="notes" rows="2" maxlength="600" placeholder="Which rooms, stairs, a basement…"></textarea>
     </div>
-    <input type="hidden" name="details" value="" data-details>
+    <input type="hidden" name="details" value="">
     <p class="err" data-cs-error-for="details" hidden>Something went wrong with your answers. Please pick them again.</p>
     <div class="qactions">
       <button class="btn btn--back" type="button" data-cs-back><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg>Back</button>
