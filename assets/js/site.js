@@ -25,12 +25,33 @@
   var hdrH = function () { var h = $('[data-hdr]'); return h ? h.offsetHeight : 64; };
   var onLoad = function (fn) { if (document.readyState === 'complete') fn(); else window.addEventListener('load', fn, { once: true }); };
 
+  /* video posters below the fold (data-poster) arrive when the video gets near the screen: on a slow phone they were
+     sharing the line with the hero photo and the CSS. Without IntersectionObserver they are set right away */
+  (function () {
+    var vs = $$('video[data-poster]');
+    if (!vs.length) return;
+    var set = function (v) { v.setAttribute('poster', v.getAttribute('data-poster')); v.removeAttribute('data-poster'); };
+    if (!('IntersectionObserver' in window)) { vs.forEach(set); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); set(e.target); } });
+    }, { rootMargin: '1000px 0px' });
+    vs.forEach(function (v) { io.observe(v); });
+  })();
+
   /* long trips are driven here: the native smooth scroll stops halfway when sections change height on the way.
      `y` may be a function, read on every frame; the first wheel or touch gives the page back to the visitor */
   var tripId = 0;
   function scrollToY(y) {
     var goal = function () { return Math.max(0, typeof y === 'function' ? y() : y); };
-    if (lenis) { lenis.scrollTo(goal(), { duration: 1 }); return; }
+    // Lenis reads the goal once: the sections on the way are drawn only near the screen (content-visibility), so
+    // their real height can move the target during the trip; a short second leg lands it under the header
+    if (lenis) {
+      lenis.scrollTo(goal(), { duration: 1, onComplete: function () {
+        var g = goal();
+        if (Math.abs(g - window.scrollY) > 2) lenis.scrollTo(g, { duration: 0.35 });
+      } });
+      return;
+    }
     var id = ++tripId, from = window.scrollY, t0 = 0;
     if (reduce) { window.scrollTo({ top: goal(), behavior: 'instant' }); return; }
     var ms = clamp(Math.abs(goal() - from) * 0.35, 350, 1000);
@@ -1067,10 +1088,13 @@
     });
   }
 
-  /* in-page anchors of the header (Lenis does not read scroll-padding-top) */
-  $$('.hdr__nav a[href^="/#"], .ftr a[href^="/#"]').forEach(function (a) {
+  /* in-page anchors (Lenis does not read scroll-padding-top); the estimate, menu and ZIP links have their own handlers */
+  // matched by the page they point to (the preview prefixes every path), so the trip is always driven here: the
+  // browser's own smooth scroll reads the goal once and the sections on the way change height (content-visibility)
+  $$('a[href*="#"]:not([data-menu-link]):not([data-zipcheck-go]):not(.skip)').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      var id = a.getAttribute('href').slice(1), el = $(id);
+      if (a.pathname !== window.location.pathname || !a.hash || a.hash.length < 2) return;
+      var id = a.hash, el = $(id);
       if (!el || a.hasAttribute('data-go-estimate') || a.hasAttribute('data-service')) return;
       e.preventDefault();
       scrollToY(function () { return el.getBoundingClientRect().top + window.scrollY - hdrH() - 8; });

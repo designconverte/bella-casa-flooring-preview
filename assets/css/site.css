@@ -813,7 +813,7 @@ html[data-showroom="appointment"] [data-shop-walkin], html[data-showroom="walk-i
 .ty__act .btn--line { color: var(--bc-white); }
 .ty__act .btn { white-space: normal; text-align: center; }
 
-.com, .faq { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+main > section:not(:first-child), .ftr { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
