@@ -75,8 +75,12 @@
   var finalForm = $('#quote-final');
   var forms = $$('form[data-cs-form]');
   function svcOf(form) { var el = form.querySelector('[name="service"]'); if (!el) return ''; if (el.tagName === 'SELECT') return el.value; var c = form.querySelector('[name="service"]:checked'); return c ? c.value : ''; }
+  // hidden in the form (itself or a box around it); the step boxes don't count: the step left behind still sends its answers
+  function hiddenIn(el, form) { for (var n = el; n && n !== form; n = n.parentElement) { if (n.hidden && !n.hasAttribute('data-cs-step')) return true; } return false; }
   function one(form, name) { var el = form.querySelector('[name="' + name + '"]:checked'); return el ? el.value : ''; }
   function tileImg(service) { var t = heroForm && heroForm.querySelector('input[value="' + service + '"]'); var img = t && t.closest('.tile') ? $('img', t.closest('.tile')) : null; return img ? (img.currentSrc || img.src) : ''; }
+  // showroom page: the swatch of what the visitor wants to see (the hero's tile of that answer)
+  function seeImg(form) { var v = one(form, 'sr_see'), t = v && heroForm && heroForm.querySelector('input[name="sr_see"][value="' + v + '"]'); var img = t && t.closest('.tile') ? $('img', t.closest('.tile')) : null; return img ? (img.currentSrc || img.src) : ''; }
 
   forms.forEach(function (form) {
     var stepEls = $$('[data-cs-step]', form);
@@ -96,10 +100,18 @@
        enabled questions ([data-cs-question]); here we only show, hide and disable them */
     function compose() {
       sizesFor();
+      // showroom page: questions that only belong to the showroom path ([data-for-intent]) and the ones that only belong
+      // to the in-home estimate ([data-not-shop]); hidden = disabled = not sent. Runs before the date, which may disable
+      // again what this enables
+      $$('[data-for-intent], [data-not-shop]', form).forEach(function (g) {
+        var on = g.hasAttribute('data-for-intent') ? shop() : !shop();
+        if (g.hidden === on) g.hidden = !on;
+        $$('input, select, textarea', g).forEach(function (i) { i.disabled = !on; });
+      });
       var dateF = $('[data-date-field]', form), dateI = form.querySelector('[name="date_note"]');
       if (dateF) dateF.hidden = one(form, 'when') !== 'I have a date';
       // a hidden date is not an answer: disabled fields are not sent
-      if (dateI && dateF) dateI.disabled = dateF.hidden;
+      if (dateI && dateF) dateI.disabled = hiddenIn(dateF, form);
       // service pages: quick questions that belong to one service. Another service (or the showroom path) hides them,
       // and a hidden question is not an answer: disabled fields are not sent
       $$('[data-for-service]', form).forEach(function (g) {
@@ -113,12 +125,12 @@
       if (ticket) {
         var zip = (form.querySelector('[name="zip"]') || {}).value || '';
         var svc = svcOf(form);
-        var bits = [shop() ? 'Showroom visit' : (NAMES[svc] || ''), one(form, 'size'), (one(form, 'when') === 'I have a date' && dateI && dateI.value.trim() ? dateI.value.trim() : one(form, 'when')), /^\d{5}$/.test(zip) ? 'ZIP ' + zip : ''].filter(Boolean);
+        var bits = (shop() ? ['Showroom visit', one(form, 'sr_see'), one(form, 'sr_time')] : [NAMES[svc] || '', one(form, 'size'), (one(form, 'when') === 'I have a date' && dateI && dateI.value.trim() ? dateI.value.trim() : one(form, 'when'))]).concat(/^\d{5}$/.test(zip) ? 'ZIP ' + zip : '').filter(Boolean);
         tText.textContent = bits.join(' · ');
         ticket.hidden = bits.length === 0;
         if (tPrice) tPrice.hidden = shop();
         if (tSw) {
-          var src = tileImg(svc);
+          var src = shop() ? seeImg(form) : tileImg(svc);
           tSw.style.backgroundImage = src ? 'url("' + src + '")' : '';
         }
       }
@@ -165,8 +177,8 @@
       if (nowEl && /^\d$/.test(k)) nowEl.textContent = k;
       form.setAttribute('data-step-at', k);
       compose();
-      // the showroom path has no size question: straight to the contact step
-      if (k === '2' && shop()) setTimeout(function () { var n = $('[data-cs-step="2"] [data-cs-next]', form); if (n && !$('[data-cs-step="2"]', form).hidden) n.click(); }, 30);
+      // the showroom path has no size question: straight to the contact step (the showroom page asks its own step 2)
+      if (k === '2' && shop() && !$('[data-cs-step="2"] [data-for-intent]', form)) setTimeout(function () { var n = $('[data-cs-step="2"] [data-cs-next]', form); if (n && !$('[data-cs-step="2"]', form).hidden) n.click(); }, 30);
     };
     if (typeof MutationObserver !== 'undefined') {
       var mo = new MutationObserver(sync);
@@ -183,13 +195,30 @@
     if (!r) return;
     r.checked = true;
     form.setAttribute('data-intent', 'showroom');
-    $$('.tile input', form).forEach(function (i) { if (i !== r) i.checked = false; });
+    $$('.tile input[name="service"]', form).forEach(function (i) { if (i !== r) i.checked = false; });
     if (form.__bcSync) form.__bcSync();
     var zip = form.querySelector('[name="zip"]');
+    // the showroom page asks what to see first: the visitor stays on step 1 there (the pick, then the ZIP)
+    if (form.hasAttribute('data-shop-first')) {
+      var f = form.querySelector('input[name="sr_see"]:checked') ? zip : form.querySelector('input[name="sr_see"]');
+      if (f) f.focus({ preventScroll: !!fromOutside });
+      return;
+    }
     if (zip && /^\d{5}$/.test(zip.value) && !fromOutside) { var n = $('[data-cs-step="1"] [data-cs-next]', form); if (n) n.click(); }
     else if (zip) { zip.focus({ preventScroll: !!fromOutside }); }
   }
   $$('[data-shop-path]').forEach(function (b) { b.addEventListener('click', function () { startShop(b.closest('form'), false); }); });
+  /* showroom page: the form opens on the showroom path; the free in-home estimate is one tap away (the service tiles) */
+  function startHome(form) {
+    if (!form || form.getAttribute('data-intent') !== 'showroom') return;
+    var r = form.querySelector('input[name="service"][value="flooring-store-showroom"]');
+    if (r) r.checked = false;
+    form.removeAttribute('data-intent');
+    if (form.__bcSync) form.__bcSync();
+    var first = form.querySelector('.tile input[name="service"]:not([tabindex="-1"])');
+    if (first) first.focus({ preventScroll: true });
+  }
+  $$('[data-home-path]').forEach(function (b) { b.addEventListener('click', function () { startHome(b.closest('form')); }); });
 
   if (heroForm) {
     heroForm.addEventListener('change', function () { syncFinal(); });
@@ -206,7 +235,10 @@
     if (!finalForm || !heroForm || finalTouched) return;
     var s = svcOf(heroForm), z = heroForm.querySelector('[name="zip"]');
     var fs = finalForm.querySelector('[name="service"]'), fz = finalForm.querySelector('[name="zip"]');
-    if (s && fs && JOBS[s] && fs.value !== s) fs.value = s;
+    // the showroom page's final sentence keeps its own (hidden) showroom choice; it takes what to see instead
+    if (s && fs && fs.tagName === 'SELECT' && JOBS[s] && fs.value !== s) fs.value = s;
+    var see = one(heroForm, 'sr_see'), fsee = finalForm.querySelector('select[name="sr_see"]');
+    if (see && fsee) fsee.value = see;
     if (z && fz && /^\d{5}$/.test(z.value)) fz.value = z.value;
     if (finalForm.__bcSync) finalForm.__bcSync();
   }
@@ -214,7 +246,10 @@
   /* any CTA → the hero form; a service picked elsewhere arrives already answered (and lays the B) */
   function goEstimate(o) {
     o = o || {};
-    if (!heroForm) { window.location.href = '/#estimate'; return; }
+    // About: no form up top, the final sentence is the form of the page; 404 and thank-you: the home's form (the root is
+    // read from this file's own address, so the preview's subfolder is kept)
+    if (!heroForm && finalForm) { goFinal(o); return; }
+    if (!heroForm) { window.location.href = new URL('../../#estimate', here).href; return; }
     var of = heroForm.querySelector('[data-origin-field]');
     if (of) of.value = o.origin || 'hero';
     var onStep1 = !$('[data-cs-step="1"]', heroForm).hidden;
@@ -222,13 +257,30 @@
     scrollToY(function () { return isDesktop() ? 0 : Math.max(0, heroForm.getBoundingClientRect().top + window.scrollY - hdrH() - 10); });
     setTimeout(function () {
       if (o.zip) { var z = heroForm.querySelector('[name="zip"]'); if (z) { z.value = o.zip; z.dispatchEvent(new Event('input', { bubbles: true })); } }
-      if (o.shop && onStep1) { startShop(heroForm, true); return; }
+      if (o.shop && onStep1) { if (o.answer) answer(o.answer); startShop(heroForm, true); return; }
+      // the showroom page opens on the showroom path: any "free estimate" CTA turns it to the in-home estimate
+      if (!o.shop && onStep1 && heroForm.hasAttribute('data-shop-first')) startHome(heroForm);
       if (o.service && onStep1) {
         var r = heroForm.querySelector('input[name="service"][value="' + o.service + '"]');
         if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); flashTile(r); var zz = heroForm.querySelector('[name="zip"]'); if (zz && !zz.value) zz.focus({ preventScroll: true }); }
       } else if (onStep1) { var f0 = heroForm.querySelector(o.zip ? '[data-cs-step="1"] [data-cs-next]' : '[name="service"]'); if (f0) f0.focus({ preventScroll: true }); }
       if (o.answer) answer(o.answer);
     }, wait);
+  }
+  // the final sentence as the page's only form: down to it, the service (if any) already in the sentence, focus on the
+  // first empty field
+  function goFinal(o) {
+    var box = $('[data-final-form]') || finalForm;
+    var of = finalForm.querySelector('[data-origin-field]');
+    if (of) of.value = o.origin || 'final';
+    scrollToY(function () { return box.getBoundingClientRect().top + window.scrollY - hdrH() - 16; });
+    setTimeout(function () {
+      if (!$('[data-cs-step="1"]', finalForm) || $('[data-cs-step="1"]', finalForm).hidden) return;
+      var sel = finalForm.querySelector('select[name="service"]');
+      if (o.service && sel && sel.value !== o.service) { sel.value = o.service; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      var first = $$('[name="service"], [name="zip"], [name="phone"]', finalForm).filter(function (f) { return !f.value; })[0];
+      if (first) first.focus({ preventScroll: true });
+    }, reduce ? 0 : Math.min(1100, 300 + Math.abs(box.getBoundingClientRect().top) / 5));
   }
   // a quick question of step 2 answered from another section ("name=value", e.g. the solid / engineered boards of the
   // hardwood page): checked in both forms, so step 2 opens with it already picked (still changeable, still optional)
@@ -237,6 +289,8 @@
     [heroForm, finalForm].forEach(function (f) {
       var i = f && $$('input[name="' + name + '"]', f).filter(function (x) { return x.value === val; })[0];
       if (i) { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); }
+      var sel = f && f.querySelector('select[name="' + name + '"]');
+      if (sel && sel.value !== val) { sel.value = val; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     });
   }
   // the option chosen elsewhere lands checked in step 1, with a short pulse so the eye finds it
@@ -256,7 +310,7 @@
   $$('[data-shop-book]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (doc.getAttribute('data-showroom') === 'walk-in' && b.closest('.final')) { window.open($('a[data-cta="showroom-directions"]').href, '_blank', 'noopener'); return; }
-      goEstimate({ shop: true, origin: 'showroom' });
+      goEstimate({ shop: true, origin: 'showroom', answer: b.getAttribute('data-answer') || '' });
     });
   });
 
@@ -465,6 +519,16 @@
   arm($('.rfdust__grid'), $$('[data-sheet]'), { margin: '0px 0px -25% 0px' });
   // hardwood page, the showroom: the small store photos slide out like samples pulled from a rack
   arm($('[data-rack]'), $$('[data-rack] .shop__s'), { stagger: 150, margin: '0px 0px -10% 0px' });
+  // about page: the three boards of how it started are laid one after the other, each one pushed against the last
+  arm($('[data-abrun]'), $$('[data-abrun] .abo__b'), { stagger: isDesktop() ? 240 : 0, margin: '0px 0px -16% 0px' });
+  // about page, who comes to your house: each item of the visit gets its tick, one after the other
+  arm($('[data-abtick]'), $$('[data-abtick] li'), { stagger: 220, margin: '0px 0px -20% 0px' });
+  // about page, commercial jobs: the photos of the four posts come up one after the other
+  arm($('[data-abcom]'), $$('[data-abcom] li'), { stagger: isDesktop() ? 140 : 0, margin: '0px 0px -12% 0px' });
+  // about page, the showroom: the lines of the door plate run in
+  arm($('.abs'), [], { margin: '0px 0px -30% 0px' });
+  // 404: the rows of boards go down from the bottom up; the missing board stays missing
+  if (!reduce && $('.nf__floor')) $('.nf__floor').classList.add('is-laying');
 
   /* ═════ 4 · the visit: the large real media follows the steps (the visit, then install day) ═════ */
   (function () {
@@ -756,7 +820,7 @@
   var comPics = $$('.com__pic');
   $$('[data-com-open]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var items = comPics.map(function (im, i) { return { src: bigOf(im), alt: im.alt, cap: $$('[data-com-open] span')[i].textContent }; });
+      var items = comPics.map(function (im, i) { var o = $$('[data-com-open]')[i], c = o && (o.querySelector('.abc__cap > span') || o.querySelector('span')); return { src: bigOf(im), alt: im.alt, cap: c ? c.textContent : '' }; });
       lightbox(items, +b.getAttribute('data-com-open'), b);
     });
   });
@@ -855,6 +919,80 @@
       }, { threshold: 0.4 }).observe(v);
     });
   })();
+
+  /* ═════ showroom page · the walk: the store's own 12.5 s clip. What the visitor wants to see (step 1 of the form) sends the
+     walk to those racks and it stops there, like walking up to them; the three stops under the clip do the same. The
+     clip loads after the page; reduced motion / Save-Data: no autoplay, a pick shows that rack's frame ═════ */
+  (function () {
+    var box = $('[data-walk]'), v = box && $('video', box);
+    if (!box || !v) return;
+    var btn = $('.walk__pause', box), cap = $('[data-walk-cap]', box), fill = $('[data-walk-fill]', box), stops = $$('[data-walk-go]', box);
+    var SEG = { wall: [0, 1.6], racks: [1.8, 5.4], carpet: [7.2, 11.0], planks: [0, 5.4] };
+    var CAP = { all: cap ? cap.textContent : '', wall: 'Plank samples on the wall', racks: 'Plank samples on the racks', planks: 'Plank samples on the wall and the racks', carpet: 'Carpet samples on the racks' };
+    var SEE = { 'LVP': 'planks', 'Hardwood': 'planks', 'Carpet': 'carpet', 'A bit of everything': 'all' };
+    var slow = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
+    var still = reduce || slow, hold = null, userPaused = false, inView = false, want = 'all', raf = 0;
+    function load() { if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = new URL('../video/' + v.getAttribute('data-src'), here).href; } }
+    function setBtn() { if (!btn) return; btn.hidden = false; btn.classList.toggle('is-paused', v.paused); btn.setAttribute('aria-label', v.paused ? 'Play the video' : 'Pause the video'); }
+    function stopAt(t) { var k = ''; ['wall', 'racks', 'carpet'].forEach(function (s) { if (t >= SEG[s][0] && t <= SEG[s][1] + 0.6) k = s; }); return k; }
+    function paint() {
+      if (fill && v.duration) fill.style.transform = 'scaleX(' + Math.min(1, v.currentTime / v.duration).toFixed(4) + ')';
+      var at = stopAt(v.currentTime);
+      stops.forEach(function (s) { s.classList.toggle('is-here', s.getAttribute('data-walk-go') === at); });
+    }
+    function tick() {
+      raf = 0;
+      if (hold !== null && v.currentTime >= hold) { v.pause(); try { v.currentTime = hold; } catch (_e) { /* not seekable yet */ } }
+      paint();
+      if (!v.paused) raf = requestAnimationFrame(tick);
+    }
+    function play() { load(); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    function mark(k) {
+      want = k;
+      box.setAttribute('data-at', k);
+      stops.forEach(function (s) { s.setAttribute('aria-pressed', s.getAttribute('data-walk-go') === k ? 'true' : 'false'); });
+      if (cap) cap.textContent = CAP[k] || CAP.all;
+    }
+    function go(k) {
+      mark(k);
+      var seg = SEG[k] || null;
+      hold = seg ? seg[1] : null;
+      v.loop = !seg;
+      load();
+      var start = function () {
+        if (seg) { try { v.currentTime = still ? seg[1] - 0.4 : seg[0]; } catch (_e) { /* not seekable yet */ } }
+        if (!still) { userPaused = false; play(); } else paint();
+      };
+      if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
+    }
+    v.addEventListener('play', function () { setBtn(); if (!raf) raf = requestAnimationFrame(tick); });
+    v.addEventListener('pause', setBtn);
+    v.addEventListener('seeked', paint);
+    v.addEventListener('ended', function () { if (hold === null) { v.currentTime = 0; } });
+    if (btn) btn.addEventListener('click', function () {
+      if (v.paused) { userPaused = false; if (hold !== null && v.currentTime >= hold - 0.05) { hold = null; v.loop = true; mark('all'); } play(); }
+      else { userPaused = true; v.pause(); }
+    });
+    stops.forEach(function (s) { s.addEventListener('click', function () { go(s.getAttribute('data-walk-go')); }); });
+    if (heroForm) heroForm.addEventListener('change', function (e) { if (e.target && e.target.name === 'sr_see' && SEE[e.target.value]) go(SEE[e.target.value]); });
+    setBtn();
+    // autoplay (muted, looped) only after the page has loaded, only on screen, never with reduced motion or Save-Data
+    onLoad(function () {
+      if (still || !('IntersectionObserver' in window)) return;
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { inView = e.isIntersecting; });
+        if (inView && !userPaused && (want === 'all' || v.currentTime < (hold || 0))) play(); else if (!inView && !v.paused) v.pause();
+      }, { threshold: 0.35 }).observe(box);
+    });
+  })();
+
+  /* ═════ showroom page · from the store to the home: the route line runs from the showroom to the price, one stop at a time ═════ */
+  arm($('[data-route]'), $$('[data-route] .route__stop'), { stagger: isDesktop() ? 260 : 0, margin: '0px 0px -20% 0px' });
+  // find the showroom: the lines of the door plate run in, as on the home's showroom
+  arm($('.find'), [], { margin: '0px 0px -30% 0px' });
+  // on the racks: the sample boards come out of the rack one after the other (desktop; on phones they sit in a swipe rail,
+  // where a board waiting off to the side would stay hidden)
+  if (isDesktop()) arm($('[data-srack]'), $$('[data-srack] .sboard'), { stagger: 140, margin: '0px 0px -12% 0px' });
 
   /* ── open now? (Overland Park time: Mon–Fri 9 AM–5 PM) ── */
   (function () {
