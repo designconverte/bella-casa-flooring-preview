@@ -568,14 +568,17 @@
   (function () {
     var box = $('[data-visit]'), media = $('[data-vmedia]'), steps = $$('[data-vstep]');
     if (!box || !media || !steps.length) return;
-    var items = $$('[data-vmedia-item]', media), v = $('video', media), btn = $('.vmedia__pause', media), userPaused = false, inView = false;
+    // one or more loops in the frame (a step may bring back the same one): only the loop of the frame on screen plays,
+    // the pause button speaks for it, and a pause by the visitor holds for every loop
+    var items = $$('[data-vmedia-item]', media), vids = $$('video', media), btn = $('.vmedia__pause', media), userPaused = false, inView = false;
     var slow = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
-    function vidOn() { return !!v && v.closest('.vmedia__item').classList.contains('is-on'); }
-    function setBtn() { if (!btn || !v) return; btn.hidden = !vidOn(); btn.classList.toggle('is-paused', v.paused); btn.setAttribute('aria-label', v.paused ? 'Play the video' : 'Pause the video'); }
-    function play() { if (!v.getAttribute('src')) v.src = new URL('../video/' + v.getAttribute('data-src'), here).href; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    function cur() { for (var i = 0; i < vids.length; i++) if (vids[i].closest('.vmedia__item').classList.contains('is-on')) return vids[i]; return null; }
+    function setBtn() { var v = cur(); if (!btn) return; btn.hidden = !v; if (!v) return; btn.classList.toggle('is-paused', v.paused); btn.setAttribute('aria-label', v.paused ? 'Play the video' : 'Pause the video'); }
+    function play(v) { if (!v.getAttribute('src')) v.src = new URL('../video/' + v.getAttribute('data-src'), here).href; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
     function playIf() {
-      if (!v) return;
-      if (vidOn() && inView && !userPaused && !reduce && !slow) play(); else if (!v.paused) v.pause();
+      var on = cur();
+      vids.forEach(function (v) { if (v !== on && !v.paused) v.pause(); });
+      if (on) { if (inView && !userPaused && !reduce && !slow) play(on); else if (!on.paused) on.pause(); }
       setBtn();
     }
     function show(k) {
@@ -584,8 +587,8 @@
       steps.forEach(function (s, i) { s.classList.toggle('is-on', i < k); s.classList.toggle('is-now', i === k - 1); });
       playIf();
     }
-    if (v) { v.addEventListener('play', setBtn); v.addEventListener('pause', setBtn); }
-    if (btn) btn.addEventListener('click', function () { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } });
+    vids.forEach(function (v) { v.addEventListener('play', setBtn); v.addEventListener('pause', setBtn); });
+    if (btn) btn.addEventListener('click', function () { var v = cur(); if (!v) return; if (v.paused) { userPaused = false; play(v); } else { userPaused = true; v.pause(); } });
     if (!('IntersectionObserver' in window)) { show(1); return; }
     box.closest('.visit').classList.add('is-live');
     new IntersectionObserver(function (es) { es.forEach(function (e) { inView = e.isIntersecting; }); playIf(); }, { threshold: 0.3 }).observe(media);

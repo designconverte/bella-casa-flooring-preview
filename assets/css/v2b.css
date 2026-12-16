@@ -185,6 +185,10 @@ body[data-variant="v2b"] .v2b-visit .vstep__n { font-size: .8125rem; letter-spac
 body[data-variant="v2b"] .v2b-visit .vmedia__item { opacity: 1; z-index: 1; visibility: hidden; clip-path: inset(100% 0 0 0); transition: clip-path 0s linear .95s, visibility 0s linear .95s; }
 body[data-variant="v2b"] .v2b-visit .vmedia__item.is-on { z-index: 2; visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path .95s var(--bc-ease-lay), visibility 0s; }
 body[data-variant="v2b"] .v2b-visit .vmedia__pause { z-index: 4; }
+
+body[data-variant="v2b"] .v2b-visit .vstep { min-height: 46svh; }
+
+@media (min-width: 600px) and (max-width: 1023px) { body[data-variant="v2b"] .v2b-walkloop .vmedia__v { object-position: 50% 22%; } }
 body[data-variant="v2b"] .v2b-nw { white-space: nowrap; }
 body[data-variant="v2b"] .v2b-shop__act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 22px; }
 body[data-variant="v2b"] .v2b-visit__act { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--bc-line); }
@@ -199,7 +203,9 @@ body[data-variant="v2b"] .v2b-towns__cols b { display: block; color: var(--bc-in
 body[data-variant="v2b"] .v2b-towns__note { font-size: .875rem; }
 @media (min-width: 1024px) {
   body[data-variant="v2b"] .v2b-visit__head { margin-bottom: 64px; }
-  body[data-variant="v2b"] .v2b-visit .vstep { min-height: 33svh; }
+
+  body[data-variant="v2b"] .v2b-visit .visit__steps { padding-block: 26svh 30svh; }
+  body[data-variant="v2b"] .v2b-visit .vstep { min-height: 50svh; }
   body[data-variant="v2b"] .v2b-visit .vstep h3 { font-size: 1.625rem; }
   body[data-variant="v2b"] .visit.is-live .v2b-shop:not(.is-now) .v2b-shop__act { opacity: .5; }
   body[data-variant="v2b"] .v2b-visit__act { margin-top: 72px; }
