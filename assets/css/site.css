@@ -206,6 +206,7 @@ html.menu-open { overflow: hidden; }
 @media (min-width: 1024px) {
   .qform--hero { padding: 20px 22px 16px; }
   .qform--hero .qstep__q { font-size: 1.25rem; white-space: nowrap; }
+  .qform--hero legend.qstep__q { white-space: normal; }
   .qform--hero .tiles { grid-template-columns: 1fr; gap: 6px; }
   .qform--hero .tile__face { display: grid; grid-template-columns: 72px minmax(0, 1fr) 18px; align-items: center; gap: 12px; height: 56px; padding: 5px 12px 5px 5px; background: var(--bc-white); }
   .qform--hero .tile__sw { position: relative; inset: auto; width: 72px; height: 46px; border-radius: 6px; overflow: hidden; background: var(--bc-ink-2); }
@@ -241,7 +242,15 @@ html.menu-open { overflow: hidden; }
 .qactions--end { justify-content: flex-end; align-items: center; gap: 14px; flex-wrap: wrap; }
 .qactions--end .btn--amber { flex: 0 0 auto; }
 .qactions--end .qnote { margin: 0; }
+
+@media (max-width: 1023px) { .qactions--end { flex-direction: column-reverse; align-items: stretch; gap: 8px; } .qactions--end .qnote { text-align: center; } }
 .qpair { display: grid; gap: 0 12px; }
+
+.qpair--pz { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.qpair--pz + .help--area { margin: -6px 0 12px; }
+
+legend.qstep__q { display: block; width: 100%; padding: 0; white-space: normal; }
+legend.qstep__q .opt { font-size: .875rem; letter-spacing: 0; }
 .ticket { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; margin-bottom: 14px; border-radius: var(--bc-r-md); background: var(--bc-stone); border: 1px dashed var(--bc-ui); }
 .ticket__sw { width: 54px; height: 54px; border-radius: var(--bc-r-sm); background: var(--bc-ink) center/cover no-repeat; }
 .ticket__k { font-size: .6875rem; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; color: var(--bc-mute); }
@@ -698,7 +707,7 @@ html[data-showroom="appointment"] [data-shop-walkin], html[data-showroom="walk-i
 .final { overflow: clip; }
 .final__grid > * { min-width: 0; }
 .ty__tip i { font-style: normal; font-weight: 700; color: var(--bc-white); }
-@media (max-width: 359px) { .sentence { font-size: 1.125rem; } .sentence__phone { width: 8.4em; } }
+@media (max-width: 359px) { .sentence { font-size: 1.125rem; } }
 
 .owners__grid { display: grid; gap: 40px; }
 .owners__prints { position: relative; padding: 0 12% 18% 0; max-width: 560px; }
@@ -757,8 +766,6 @@ html[data-showroom="appointment"] [data-shop-walkin], html[data-showroom="walk-i
 .sentence__field[aria-invalid="true"] { border-color: var(--bc-error); }
 .sentence__field::placeholder { color: var(--bc-ui); }
 .sentence__sel select { appearance: none; padding-right: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23101010' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 2px center / 18px no-repeat; max-width: 100%; }
-.sentence__zip { width: 4.2em; }
-.sentence__phone { width: 9.4em; }
 @media (min-width: 1024px) { .final__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(40px, 6vw, 110px); align-items: center; } .qform--final { padding: 30px 32px; } }
 
 .ftr { background: var(--bc-ink); color: var(--bc-white); padding-block: 8px 110px; }

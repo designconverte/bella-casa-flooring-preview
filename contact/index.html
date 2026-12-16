@@ -170,10 +170,6 @@
           <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="Just planning"><span>Just planning</span></label>
         </div>
       </fieldset>
-      <div class="field" data-date-field data-cs-question="What's the date?" hidden>
-        <label class="lbl" for="date-contact">What's the date? <span class="opt">(optional)</span></label>
-        <input class="input" id="date-contact" name="date_note" data-cs-answer="target_date" maxlength="80" disabled placeholder="A move-in, guests, a sale…">
-      </div>
     </div>
     <fieldset class="field" data-for-intent="showroom" data-cs-question="When would you like to come in?" hidden>
       <legend class="lbl">When would you like to come in? <span class="opt">(optional)</span></legend>
@@ -205,9 +201,9 @@
       </div>
 
       <div class="field">
-        <label class="lbl" for="email-contact">Email</label>
-        <input class="input" id="email-contact" name="email" type="email" autocomplete="email" maxlength="254">
-        <p class="err" data-cs-error-for="email" hidden>That email doesn't look right. Please check it.</p>
+        <label class="lbl" for="email-contact">Email <span class="opt">(optional)</span></label>
+        <input class="input" id="email-contact" name="email" type="email" autocomplete="email" maxlength="254" data-optional>
+        <p class="err" data-cs-error-for="email" hidden>That email doesn't look right. Check it, or leave it blank.</p>
       </div>
     </div>
 

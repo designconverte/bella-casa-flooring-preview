@@ -1,10 +1,14 @@
 /*!
- * cs-lead-form.js v0.4.0 · lead form
+ * cs-lead-form.js v0.6.0 · lead form
  *
  * Aprimora todo form[data-cs-form] da página (modos "steps" e "single"): validação, máscara de
  * telefone, foco gerenciado, eventos cs:* em document e envio JSON para o lead.php (mesma origem).
  * v0.3.0: respostas estruturadas ([data-cs-answer="<chave>"] → answers) e o tipo do form
  * (data-cs-form-type → form_type), para o CRM receber cada resposta numa chave própria.
+ * v0.5.0: data-cs-step-name no [data-cs-step] define o step_name do form_step (forms com outra ordem de etapas).
+ * v0.6.0: form[data-cs-start-ignore="service"] (opcional): escolher esses campos não emite form_start (um
+ * configurador que só muda o visual não é início de orçamento); o started_at do envio segue contando desde o 1º
+ * toque em qualquer campo.
  * v0.4.0: bloco pergunta/resposta (form[data-cs-details="qa"] + [data-cs-question="<pergunta>"] → details, montado
  * aqui e não pelo site) e o título da página (document.title → page_title).
  * Script clássico (IIFE), ES2020, zero dependências. Ordem de carga (defer):
@@ -21,7 +25,7 @@
   'use strict';
 
   // ── Constantes do contrato ────────────────────────────────────────────────
-  const VERSION = '0.4.0';
+  const VERSION = '0.6.0';
   const PREVIEW_MESSAGE = 'Preview: nothing was sent.';
   const SUBMIT_TIMEOUT_MS = 10000; // falha de rede ou timeout (10 s)
   const REDIRECT_DELAY_MS = 350; // redireciona após ~350 ms (tempo para o tracking disparar)
@@ -44,6 +48,7 @@
   const QA_SKIPPED_TYPES = ['button', 'submit', 'reset', 'image', 'file'];
   const LEAD_ID_MAX = 200;
   const FIELD_NAME_MAX = 64;
+  const START_IGNORE_MAX = 16; // nomes em data-cs-start-ignore
   const ZIP_RE = /^\d{5}$/;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const FALLBACK_FAILURE_TEXT = 'Something went wrong. Please try again.';
@@ -517,6 +522,46 @@
     return Boolean(meta && meta.started && !meta.leadDone && !meta.abandonSent && !meta.submitting);
   }
 
+  /**
+   * Campos que não iniciam o funil: form[data-cs-start-ignore="service"] (nomes separados por espaço ou vírgula).
+   * Escolher um deles não emite cs:form_start: no hero, um configurador que redesenha a foto ao escolher o piso é
+   * curiosidade, não início de orçamento. Sem o atributo (padrão): lista vazia, tudo como antes. Honeypot, nomes
+   * repetidos ou longos demais ficam fora; no máximo 16 nomes.
+   */
+  function parseStartIgnore(value) {
+    const out = [];
+    toStr(value)
+      .split(/[\s,]+/)
+      .forEach((name) => {
+        if (!name || name.length > FIELD_NAME_MAX || name === HONEYPOT_FIELD) return;
+        if (out.indexOf(name) !== -1 || out.length >= START_IGNORE_MAX) return;
+        out.push(name);
+      });
+    return out;
+  }
+
+  /**
+   * Toque num campo. Guarda o 1º toque em QUALQUER campo (meta.touchedAt, inclusive os ignorados: é a base do
+   * started_at antispam) e devolve se esse toque inicia o funil (false para um campo de data-cs-start-ignore).
+   * Só muta meta.touchedAt.
+   */
+  function noteTouch(meta, fieldName, ignore, now) {
+    if (meta && !meta.touchedAt) meta.touchedAt = Number(now) || 0;
+    return !(Array.isArray(ignore) && ignore.indexOf(toStr(fieldName)) !== -1);
+  }
+
+  /**
+   * started_at do envio (o servidor descarta em silêncio o que chega antes de min_fill_ms): o mais antigo entre o
+   * 1º toque e o início do funil; sem nenhum dos dois, o init. Sem data-cs-start-ignore os dois são o mesmo instante.
+   */
+  function resolveStartedAt(meta) {
+    const marks = [meta && meta.touchedAt, meta && meta.startedAt]
+      .map(Number)
+      .filter((t) => Number.isFinite(t) && t > 0);
+    if (marks.length) return Math.min(...marks);
+    return Number(meta && meta.initAt) || 0;
+  }
+
   /** Detalhe do cs:form_abandon: só metadados, nunca valores. */
   function buildAbandonDetail(meta, now) {
     const startedAt = Number(meta && meta.startedAt) || 0;
@@ -568,6 +613,9 @@
     resolveFailureMessage,
     shouldEmitAbandon,
     buildAbandonDetail,
+    parseStartIgnore,
+    noteTouch,
+    resolveStartedAt,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -647,11 +695,13 @@
     const areaEl = form.querySelector('[data-cs-out-of-area]');
     const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
     const statusFallback = statusEl ? statusEl.textContent.trim() : '';
+    const startIgnore = parseStartIgnore(form.getAttribute('data-cs-start-ignore'));
     const meta = {
       formId,
       initAt: Date.now(),
       started: false,
       startedAt: 0,
+      touchedAt: 0, // 1º toque em qualquer campo (inclusive os de data-cs-start-ignore): base do started_at antispam
       lastStep: firstStep,
       lastField: null,
       submitting: false,
@@ -722,10 +772,10 @@
       }, ANNOUNCE_DELAY_MS);
     }
 
-    function markStarted() {
+    function markStarted(at) {
       if (meta.started) return;
       meta.started = true;
-      meta.startedAt = Date.now();
+      meta.startedAt = at || Date.now();
       emit('form_start', { form_id: formId });
     }
 
@@ -861,7 +911,12 @@
     function completeStep(step) {
       if (mode !== 'steps' || completedSteps.has(step)) return;
       completedSteps.add(step);
-      emit('form_step', { form_id: formId, step, step_name: stepName(step) });
+      // nome da etapa declarado no HTML (data-cs-step-name="service") vale sobre o mapa padrão: forms com outra ordem
+      // de etapas não mandam "zip" para o GA4 na etapa errada (lead-form 0.5.0)
+      const stepEl = stepEls.find((el) => stepNumber(el) === step);
+      const declared = stepEl ? stepEl.getAttribute('data-cs-step-name') : null;
+      const name = declared && /^[a-z][a-z0-9_]{0,31}$/.test(declared) ? declared : stepName(step);
+      emit('form_step', { form_id: formId, step, step_name: name });
     }
 
     function showDone() {
@@ -1022,7 +1077,7 @@
         referrer: document.referrer,
         eventId,
         attribution: readAttribution(window),
-        startedAt: meta.startedAt || meta.initAt,
+        startedAt: resolveStartedAt(meta),
         clientTs: Date.now(),
       });
 
@@ -1106,6 +1161,12 @@
       }
     }
 
+    /** Toque num campo: o 1º toque conta para o antispam; form_start só fora de data-cs-start-ignore. */
+    function touchField(field) {
+      const now = Date.now();
+      if (noteTouch(meta, field.name, startIgnore, now)) markStarted(now);
+    }
+
     function fieldFromEvent(event) {
       const field = event.target;
       if (!field || !field.name || field.name === HONEYPOT_FIELD || !form.contains(field)) return null;
@@ -1115,7 +1176,7 @@
     function onInput(event) {
       const field = fieldFromEvent(event);
       if (!field) return;
-      markStarted();
+      touchField(field);
       noteField(field.name);
       if (field.name === 'phone') applyMask(field, formatPhone);
       if (field.name === 'zip') {
@@ -1128,7 +1189,7 @@
     function onChange(event) {
       const field = fieldFromEvent(event);
       if (!field || (field.type !== 'radio' && field.type !== 'checkbox' && field.tagName !== 'SELECT')) return;
-      markStarted();
+      touchField(field);
       noteField(field.name);
       if (field.name === 'sms_consent' && field.type === 'checkbox' && field.checked) {
         // par Sim/Não em checkboxes: mantém exclusão mútua

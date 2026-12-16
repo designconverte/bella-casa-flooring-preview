@@ -96,8 +96,6 @@
   var finalForm = $('#quote-final');
   var forms = $$('form[data-cs-form]');
   function svcOf(form) { var el = form.querySelector('[name="service"]'); if (!el) return ''; if (el.tagName === 'SELECT') return el.value; var c = form.querySelector('[name="service"]:checked'); return c ? c.value : ''; }
-  // hidden in the form (itself or a box around it); the step boxes don't count: the step left behind still sends its answers
-  function hiddenIn(el, form) { for (var n = el; n && n !== form; n = n.parentElement) { if (n.hidden && !n.hasAttribute('data-cs-step')) return true; } return false; }
   function one(form, name) { var el = form.querySelector('[name="' + name + '"]:checked'); return el ? el.value : ''; }
   function tileImg(service) { var t = heroForm && heroForm.querySelector('input[value="' + service + '"]'); var img = t && t.closest('.tile') ? $('img', t.closest('.tile')) : null; return img ? (img.currentSrc || img.src) : ''; }
   // showroom page: the swatch of what the visitor wants to see (the hero's tile of that answer)
@@ -106,37 +104,16 @@
   forms.forEach(function (form) {
     var stepEls = $$('[data-cs-step]', form);
     var nowEl = $('[data-step-now]', form);
-    var needErr = $('[data-need-error]', form);
     var ticket = $('[data-ticket]', form), tText = $('[data-ticket-text]', form), tSw = $('[data-ticket-sw]', form), tPrice = $('[data-ticket-price]', form);
     var shop = function () { return form.getAttribute('data-intent') === 'showroom'; };
 
-    function sizesFor() {
-      var stairs = svcOf(form) === 'custom-stairs-and-trim';
-      $$('[data-sizes]', form).forEach(function (g) {
-        var on = g.getAttribute('data-sizes') === (stairs ? 'stairs' : 'floor');
-        if (g.hidden === on) { g.hidden = !on; if (!on) $$('input', g).forEach(function (i) { i.checked = false; }); }
-      });
-    }
     /* what the visitor sees decides what is sent: the lead form builds the question/answer summary from the visible,
        enabled questions ([data-cs-question]); here we only show, hide and disable them */
     function compose() {
-      sizesFor();
       // showroom page: questions that only belong to the showroom path ([data-for-intent]) and the ones that only belong
-      // to the in-home estimate ([data-not-shop]); hidden = disabled = not sent. Runs before the date, which may disable
-      // again what this enables
+      // to the in-home estimate ([data-not-shop]); hidden = disabled = not sent
       $$('[data-for-intent], [data-not-shop]', form).forEach(function (g) {
         var on = g.hasAttribute('data-for-intent') ? shop() : !shop();
-        if (g.hidden === on) g.hidden = !on;
-        $$('input, select, textarea', g).forEach(function (i) { i.disabled = !on; });
-      });
-      var dateF = $('[data-date-field]', form), dateI = form.querySelector('[name="date_note"]');
-      if (dateF) dateF.hidden = one(form, 'when') !== 'I have a date';
-      // a hidden date is not an answer: disabled fields are not sent
-      if (dateI && dateF) dateI.disabled = hiddenIn(dateF, form);
-      // service pages: quick questions that belong to one service. Another service (or the showroom path) hides them,
-      // and a hidden question is not an answer: disabled fields are not sent
-      $$('[data-for-service]', form).forEach(function (g) {
-        var on = !shop() && g.getAttribute('data-for-service').split(' ').indexOf(svcOf(form)) > -1;
         if (g.hidden === on) g.hidden = !on;
         $$('input, select, textarea', g).forEach(function (i) { i.disabled = !on; });
       });
@@ -144,9 +121,9 @@
       var shopQ = $('[data-shop-question]', form);
       if (shopQ) shopQ.hidden = !shop();
       if (ticket) {
-        var zip = (form.querySelector('[name="zip"]') || {}).value || '';
         var svc = svcOf(form);
-        var bits = (shop() ? ['Showroom visit', one(form, 'sr_see'), one(form, 'sr_time')] : [NAMES[svc] || '', one(form, 'size'), (one(form, 'when') === 'I have a date' && dateI && dateI.value.trim() ? dateI.value.trim() : one(form, 'when'))]).concat(/^\d{5}$/.test(zip) ? 'ZIP ' + zip : '').filter(Boolean);
+        // the ZIP is typed right under the ticket (step 3): the ticket keeps only what was picked before
+        var bits = (shop() ? ['Showroom visit', one(form, 'sr_see'), one(form, 'sr_time')] : [NAMES[svc] || '', one(form, 'when')]).filter(Boolean);
         tText.textContent = bits.join(' · ');
         ticket.hidden = bits.length === 0;
         if (tPrice) tPrice.hidden = shop();
@@ -158,34 +135,63 @@
       $$('[data-q-home], [data-go-home]', form).forEach(function (el) { el.hidden = shop(); });
       $$('[data-q-shop], [data-go-shop]', form).forEach(function (el) { el.hidden = !shop(); });
     }
-    // step 2 needs a size (not a module field: checked here before the module moves on); the showroom path skips it
-    function need(show) {
-      var step2 = $('[data-cs-step="2"]', form);
-      if (!step2 || step2.hidden || shop()) return false;
-      var miss = !one(form, 'size');
-      if (needErr && (show || !miss)) needErr.hidden = !miss;
-      $$('[data-need] input', form).forEach(function (i) { if (show || !miss) i.setAttribute('aria-invalid', miss ? 'true' : 'false'); });
-      return miss;
-    }
-    form.addEventListener('click', function (e) {
-      var btn = e.target.closest && e.target.closest('[data-cs-next]');
-      if (!btn) return;
-      if (need(true)) { e.preventDefault(); e.stopImmediatePropagation(); var first = $('[data-need] .sizes:not([hidden]) input', form); if (first) first.focus(); }
-    }, true);
-    form.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' || (e.target && e.target.tagName === 'TEXTAREA')) return;
-      if (need(false)) { need(true); e.preventDefault(); e.stopImmediatePropagation(); }
-    }, true);
     form.addEventListener('submit', function () {
       compose();
       try { sessionStorage.setItem('bc_intent', shop() ? 'showroom' : 'home'); } catch (_e) { /* private mode */ }
     }, true);
     form.addEventListener('change', function (e) {
-      if (e.target && e.target.name === 'size') need(false);
       if (e.target && e.target.name === 'service' && e.target.value !== 'flooring-store-showroom') form.removeAttribute('data-intent');
       compose();
     });
     form.addEventListener('input', compose);
+
+    /* step 2 is one optional question: one tap moves on by itself (the Continue button stays for keyboard users and
+       for skipping). Only a tap on the step that is on screen; a pick made from another section never jumps steps */
+    $$('[data-auto-next]', form).forEach(function (group) {
+      group.addEventListener('change', function (e) {
+        if (!e.isTrusted || !e.target || e.target.type !== 'radio') return;
+        var step = group.closest('[data-cs-step]');
+        var next = step && $('[data-cs-next]', step);
+        if (!next) return;
+        setTimeout(function () { if (!step.hidden && !group.hidden) next.click(); }, reduce ? 0 : 320);
+      });
+    });
+
+    /* an optional field left blank leaves the payload: the lead form validates only the named fields, and the server
+       accepts a lead without an email (email_required => false). The name comes back right after the send */
+    var optional = $$('[data-optional]', form);
+    if (optional.length) {
+      var dropBlank = function () {
+        optional.forEach(function (el) {
+          if (el.value.trim() || !el.name) return;
+          var n = el.name;
+          el.removeAttribute('name');
+          setTimeout(function () { el.setAttribute('name', n); }, 0);
+        });
+      };
+      form.addEventListener('submit', dropBlank, true);
+      form.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[type="submit"]')) dropBlank(); }, true);
+    }
+
+    /* the configurator: in a form with data-cs-start-ignore (the home hero re-lays the room; the showroom hero walks to
+       the racks), picking an option is not the start of a quote (the lead form ignores it for form_start). Each option
+       tried is counted once per page as cta_click { cta_id: floor_<job> | see_<what>, location: configurator }, so we
+       know what people look at even when they don't send. Only the visitor's own taps (a CTA from another section
+       already sends its own click) */
+    var ignored = (form.getAttribute('data-cs-start-ignore') || '').split(/[\s,]+/).filter(Boolean);
+    if (ignored.length) {
+      var tried = {};
+      form.addEventListener('change', function (e) {
+        var t = e.target;
+        if (!e.isTrusted || !t || ignored.indexOf(t.name) === -1 || !t.value) return;
+        var id = t.name === 'service' ? (JOBS[t.value] ? 'floor_' + JOBS[t.value] : '') : 'see_' + t.value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        if (!id || tried[id]) return;
+        tried[id] = true;
+        if (window.csTrack && typeof window.csTrack.event === 'function') {
+          try { window.csTrack.event('cta_click', { cta_id: id, location: 'configurator' }); } catch (_err) { /* tracking never breaks the form */ }
+        }
+      });
+    }
     var edit = $('[data-edit-request]', form);
     if (edit) edit.addEventListener('click', function () {
       var hop = function () { var b = stepEls.filter(function (x) { return !x.hidden; })[0]; b = b && $('[data-cs-back]', b); if (b) { b.click(); setTimeout(hop, 40); } };
@@ -198,7 +204,7 @@
       if (nowEl && /^\d$/.test(k)) nowEl.textContent = k;
       form.setAttribute('data-step-at', k);
       compose();
-      // the showroom path has no size question: straight to the contact step (the showroom page asks its own step 2)
+      // the showroom path has no timeline question: straight to the contact step (the showroom page asks its own step 2)
       if (k === '2' && shop() && !$('[data-cs-step="2"] [data-for-intent]', form)) setTimeout(function () { var n = $('[data-cs-step="2"] [data-cs-next]', form); if (n && !$('[data-cs-step="2"]', form).hidden) n.click(); }, 30);
     };
     if (typeof MutationObserver !== 'undefined') {
@@ -209,7 +215,7 @@
     sync();
   });
 
-  /* the showroom path: the hidden "showroom" choice + the ZIP, then the contact step */
+  /* the showroom path: the hidden "showroom" choice, then the contact step (the ZIP is asked there) */
   function startShop(form, fromOutside) {
     if (!form) return;
     var r = form.querySelector('input[name="service"][value="flooring-store-showroom"]');
@@ -218,15 +224,17 @@
     form.setAttribute('data-intent', 'showroom');
     $$('.tile input[name="service"]', form).forEach(function (i) { if (i !== r) i.checked = false; });
     if (form.__bcSync) form.__bcSync();
-    var zip = form.querySelector('[name="zip"]');
-    // the showroom page asks what to see first: the visitor stays on step 1 there (the pick, then the ZIP)
+    var next = $('[data-cs-step="1"] [data-cs-next]', form);
+    // the showroom page asks what to see first: the visitor stays on step 1 there (the pick, then Continue)
     if (form.hasAttribute('data-shop-first')) {
-      var f = form.querySelector('input[name="sr_see"]:checked') ? zip : form.querySelector('input[name="sr_see"]');
+      var f = form.querySelector('input[name="sr_see"]:checked') ? next : form.querySelector('input[name="sr_see"]');
       if (f) f.focus({ preventScroll: !!fromOutside });
       return;
     }
-    if (zip && /^\d{5}$/.test(zip.value) && !fromOutside) { var n = $('[data-cs-step="1"] [data-cs-next]', form); if (n) n.click(); }
-    else if (zip) { zip.focus({ preventScroll: !!fromOutside }); }
+    // the visitor's own tap on "Start there" moves on; a CTA from another section only lands on the form, ready
+    if (!next) return;
+    if (!fromOutside) next.click();
+    else next.focus({ preventScroll: true });
   }
   $$('[data-shop-path]').forEach(function (b) { b.addEventListener('click', function () { startShop(b.closest('form'), false); }); });
   /* showroom page: the form opens on the showroom path; the free in-home estimate is one tap away (the service tiles) */
@@ -277,19 +285,20 @@
     var wait = reduce ? 0 : Math.min(1100, 300 + window.scrollY / 5);
     scrollToY(function () { return isDesktop() ? 0 : Math.max(0, heroForm.getBoundingClientRect().top + window.scrollY - hdrH() - 10); });
     setTimeout(function () {
-      if (o.zip) { var z = heroForm.querySelector('[name="zip"]'); if (z) { z.value = o.zip; z.dispatchEvent(new Event('input', { bubbles: true })); } }
+      // the ZIP checked on the map waits in step 3, copied in silence (a value set by the page is not a form start)
+      if (o.zip) { var z = heroForm.querySelector('[name="zip"]'); if (z && !z.value) { z.value = o.zip; if (heroForm.__bcSync) heroForm.__bcSync(); } }
       if (o.shop && onStep1) { if (o.answer) answer(o.answer); startShop(heroForm, true); return; }
       // the showroom page opens on the showroom path: any "free estimate" CTA turns it to the in-home estimate
       if (!o.shop && onStep1 && heroForm.hasAttribute('data-shop-first')) startHome(heroForm);
       if (o.service && onStep1) {
         var r = heroForm.querySelector('input[name="service"][value="' + o.service + '"]');
-        if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); flashTile(r); var zz = heroForm.querySelector('[name="zip"]'); if (zz && !zz.value) zz.focus({ preventScroll: true }); }
-      } else if (onStep1) { var f0 = heroForm.querySelector(o.zip ? '[data-cs-step="1"] [data-cs-next]' : '[name="service"]'); if (f0) f0.focus({ preventScroll: true }); }
+        if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); flashTile(r); var go = $('[data-cs-step="1"] [data-cs-next]', heroForm); if (go) go.focus({ preventScroll: true }); }
+      } else if (onStep1) { var f0 = heroForm.querySelector('[name="service"]:checked') ? $('[data-cs-step="1"] [data-cs-next]', heroForm) : heroForm.querySelector('[name="service"]'); if (f0) f0.focus({ preventScroll: true }); }
       if (o.answer) answer(o.answer);
     }, wait);
   }
-  // the final sentence as the page's only form: down to it, the service (if any) already in the sentence, focus on the
-  // first empty field
+  // the final sentence as the page's only form: down to it, the service (if any) already in the sentence (set in silence:
+  // no form start the visitor didn't make), focus on the job if it is still empty, else on Continue
   function goFinal(o) {
     var box = $('[data-final-form]') || finalForm;
     var of = finalForm.querySelector('[data-origin-field]');
@@ -298,20 +307,24 @@
     setTimeout(function () {
       if (!$('[data-cs-step="1"]', finalForm) || $('[data-cs-step="1"]', finalForm).hidden) return;
       var sel = finalForm.querySelector('select[name="service"]');
-      if (o.service && sel && sel.value !== o.service) { sel.value = o.service; sel.dispatchEvent(new Event('change', { bubbles: true })); }
-      var first = $$('[name="service"], [name="zip"], [name="phone"]', finalForm).filter(function (f) { return !f.value; })[0];
+      if (o.service && sel && sel.value !== o.service) { sel.value = o.service; if (finalForm.__bcSync) finalForm.__bcSync(); }
+      var first = sel && !sel.value ? sel : $('[data-cs-step="1"] [data-cs-next]', finalForm);
       if (first) first.focus({ preventScroll: true });
     }, reduce ? 0 : Math.min(1100, 300 + Math.abs(box.getBoundingClientRect().top) / 5));
   }
-  // a quick question of step 2 answered from another section ("name=value", e.g. the solid / engineered boards of the
-  // hardwood page): checked in both forms, so step 2 opens with it already picked (still changeable, still optional)
+  // a quick question answered from another section ("name=value", e.g. what to see on the showroom page): checked in
+  // both forms, so the form opens with it already picked (still changeable). The hero gets the change event (its stage
+  // follows it); the final form is set in silence, so it never counts a form start the visitor didn't make
   function answer(a) {
     var k = a.indexOf('='), name = a.slice(0, k), val = a.slice(k + 1);
     [heroForm, finalForm].forEach(function (f) {
-      var i = f && $$('input[name="' + name + '"]', f).filter(function (x) { return x.value === val; })[0];
-      if (i) { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); }
-      var sel = f && f.querySelector('select[name="' + name + '"]');
-      if (sel && sel.value !== val) { sel.value = val; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (!f) return;
+      var loud = f === heroForm;
+      var i = $$('input[name="' + name + '"]', f).filter(function (x) { return x.value === val; })[0];
+      if (i) { i.checked = true; if (loud) i.dispatchEvent(new Event('change', { bubbles: true })); }
+      var sel = f.querySelector('select[name="' + name + '"]');
+      if (sel && sel.value !== val) { sel.value = val; if (loud) sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (!loud && f.__bcSync) f.__bcSync();
     });
   }
   // the option chosen elsewhere lands checked in step 1, with a short pulse so the eye finds it

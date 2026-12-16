@@ -131,7 +131,7 @@
     </div>
     <div class="hero__form" id="estimate" data-hero-form>
 
-<form class="qform qform--hero qform--shop" id="quote-hero" data-cs-form="quote-hero" data-cs-form-type="showroom" data-cs-mode="steps" data-cs-details="qa" data-intent="showroom" data-shop-first action="/bella-casa-flooring-preview/api/lead.php" method="post" novalidate aria-labelledby="qf-title-hero"
+<form class="qform qform--hero qform--shop" id="quote-hero" data-cs-form="quote-hero" data-cs-form-type="showroom" data-cs-mode="steps" data-cs-details="qa" data-intent="showroom" data-shop-first data-cs-start-ignore="sr_see" action="/bella-casa-flooring-preview/api/lead.php" method="post" novalidate aria-labelledby="qf-title-hero"
   data-cs-msg-network="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755."
   data-cs-msg-server="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755."
   data-cs-msg-rate="Something went wrong on our side and your request didn't go through. Please try again, or call or text Marcello at (913) 379-8755.">
@@ -147,7 +147,7 @@
   <p class="sr-only" data-cs-live aria-live="polite"></p>
   <div class="cs-hp" aria-hidden="true"><label for="hp-hero">Company website</label><input id="hp-hero" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
 
-  <div class="qstep" data-cs-step="1">
+  <div class="qstep" data-cs-step="1" data-cs-step-name="service">
     <p class="qstep__q" id="qf-title-hero"><span data-q-shop>What would you like to&nbsp;see?</span><span data-q-home hidden>What are we doing with your&nbsp;floors?</span></p>
     <fieldset class="field" data-for-intent="showroom" data-cs-question="What would you like to see?">
       <legend class="sr-only">What would you like to see at the showroom?</legend>
@@ -169,14 +169,9 @@
     </fieldset>
     <label class="tile" data-job="showroom" hidden><input type="radio" name="service" value="flooring-store-showroom" tabindex="-1" checked><span>Showroom visit</span></label>
     <p class="err" data-cs-error-for="service" hidden>Pick the job you need.</p>
-    <div class="field field--zip">
-      <label class="lbl" for="zip-hero">ZIP code of the home</label>
-      <div class="zipline">
-        <input class="input input--num" id="zip-hero" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="e.g. 66212">
-        <button class="btn btn--amber" type="button" data-cs-next>Continue <svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
-      </div>
-      <p class="err" data-cs-error-for="zip" hidden>Enter the 5-digit ZIP code of the home.</p>
-      <p class="help help--area" data-cs-out-of-area hidden>That ZIP looks outside the area we usually cover. Send it anyway, and Marcello will tell you straight if he can take it&nbsp;on.</p>
+    <div class="qactions qactions--end">
+      <p class="qnote"><span data-q-shop>About 30 seconds. <span data-shop-appt>By appointment, Mon–Fri, 9 AM–5 PM.</span><span data-shop-walkin>Open Mon–Fri, 9 AM–5 PM.</span></span><span data-q-home hidden>About 30 seconds. The estimate is&nbsp;free.</span></p>
+      <button class="btn btn--amber" type="button" data-cs-next>Continue <svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
     </div>
     <input type="hidden" name="form_origin" value="hero" data-origin-field>
     <button class="qshop" type="button" data-home-path data-q-shop data-cta="hero-home-path" data-cta-location="hero-form">Rather have Marcello bring the samples to your home? <b>Free in-home estimate <svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></b></button>
@@ -184,41 +179,18 @@
     <div data-cs-question="Rather pick your floor at the showroom first?" data-shop-question><input type="hidden" value="Visit the showroom first"></div>
   </div>
 
-  <div class="qstep" data-cs-step="2" hidden>
-    <p class="qstep__q" data-q-home hidden>How big is the project?</p>
-    <p class="qstep__q" data-q-shop>Your showroom&nbsp;visit</p>
-    <div data-not-shop hidden>
-    <fieldset class="field" data-need="size" data-cs-question="How big is the project?">
-      <legend class="sr-only">Size of the project</legend>
-      <div class="sizes" data-sizes="floor">
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="1-2 rooms"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="2"/><path d="M20 3v30M20 18h25"/><rect class="on" x="3" y="3" width="17" height="30"/></svg><span>1–2 rooms</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="A whole floor"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect class="on" x="3" y="3" width="42" height="30" rx="2"/><path d="M20 3v30M20 18h25"/></svg><span>A whole floor</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="The whole house"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><path class="on" d="M3 17 24 3l21 14v16H3z"/><path d="M3 17h42M24 17v16"/></svg><span>The whole house</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="Not sure yet"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="2" stroke-dasharray="4 3"/><path d="M20 14a4 4 0 1 1 5 4c-1 .5-1 1.5-1 2.5M24 25v.5"/></svg><span>Not sure yet</span></span></label>
-      </div>
-      <div class="sizes" data-sizes="stairs" hidden>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="Just the stairs"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><path class="on" d="M6 33h9v-7h9v-7h9v-7h9V5"/></svg><span>Just the stairs</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="Stairs and the floor around them"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><path class="on" d="M6 33h9v-7h9v-7h9v-7h9V5"/><path class="on" d="M3 33h42"/></svg><span>Stairs and the floor around them</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="Not sure yet"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="2" stroke-dasharray="4 3"/><path d="M20 14a4 4 0 1 1 5 4c-1 .5-1 1.5-1 2.5M24 25v.5"/></svg><span>Not sure yet</span></span></label>
-      </div>
-      <p class="err" data-need-error hidden>Pick a rough size. "Not sure yet" works.</p>
-    </fieldset>
-    <fieldset class="field" data-cs-question="When would you like it done?">
-      <legend class="lbl">When would you like it done? <span class="opt">(optional)</span></legend>
+  <div class="qstep" data-cs-step="2" data-cs-step-name="timeline" hidden>
+    <fieldset class="field" data-not-shop data-auto-next data-cs-question="When would you like it done?" hidden>
+      <legend class="qstep__q">When would you like it&nbsp;done? <span class="opt">(optional)</span></legend>
       <div class="chips">
-        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="As soon as possible"><span>As soon as possible</span></label>
-        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="I have a date"><span>I have a date</span></label>
-        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="In the next month or two"><span>In the next month or two</span></label>
-        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="Just planning"><span>Just planning</span></label>
+        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="As soon as possible" disabled><span>As soon as possible</span></label>
+        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="I have a date" disabled><span>I have a date</span></label>
+        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="In the next month or two" disabled><span>In the next month or two</span></label>
+        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="Just planning" disabled><span>Just planning</span></label>
       </div>
     </fieldset>
-    <div class="field" data-date-field data-cs-question="What's the date?" hidden>
-      <label class="lbl" for="date-hero">What's the date? <span class="opt">(optional)</span></label>
-      <input class="input" id="date-hero" name="date_note" data-cs-answer="target_date" maxlength="80" disabled placeholder="A move-in, guests, a sale…">
-    </div>
-    </div>
-    <fieldset class="field" data-for-intent="showroom" data-cs-question="When would you like to come in?">
-      <legend class="lbl">When would you like to come in? <span class="opt">(optional)</span></legend>
+    <fieldset class="field" data-for-intent="showroom" data-auto-next data-cs-question="When would you like to come in?">
+      <legend class="qstep__q">When would you like to come&nbsp;in? <span class="opt">(optional)</span></legend>
       <div class="chips">
         <label class="chip-opt"><input type="radio" name="sr_time" data-cs-answer="sr_time" value="A weekday morning"><span>A weekday morning</span></label>
         <label class="chip-opt"><input type="radio" name="sr_time" data-cs-answer="sr_time" value="A weekday afternoon"><span>A weekday afternoon</span></label>
@@ -226,10 +198,6 @@
       </div>
       <p class="help"><span data-shop-appt>Visits by appointment, Mon–Fri, 9 AM–5 PM. Marcello calls you to set the&nbsp;time.</span><span data-shop-walkin>Open Mon–Fri, 9 AM–5 PM. Marcello can set a time with you,&nbsp;too.</span></p>
     </fieldset>
-    <div class="field" data-cs-question="Anything else?">
-      <label class="lbl" for="notes-hero">Anything else? <span class="opt">(optional)</span></label>
-      <textarea class="input input--area" id="notes-hero" name="notes" data-cs-answer="notes" rows="2" maxlength="600" placeholder="What's on the floor now, which rooms, stairs…"></textarea>
-    </div>
     <input type="hidden" name="details" value="">
     <p class="err" data-cs-error-for="details" hidden>Something went wrong with your answers. Please pick them again.</p>
     <div class="qactions">
@@ -238,7 +206,7 @@
     </div>
   </div>
 
-  <div class="qstep" data-cs-step="3" hidden>
+  <div class="qstep" data-cs-step="3" data-cs-step-name="contact" hidden>
     <p class="qstep__q" data-q-home>Where should Marcello reach you?</p>
     <p class="qstep__q" data-q-shop hidden><span data-shop-appt>Where should Marcello reach you to set your showroom visit?</span><span data-shop-walkin>Walk-ins are welcome Mon–Fri, 9 AM–5 PM. Leave your number if you'd like Marcello to set a time with you.</span></p>
     <div class="ticket" data-ticket hidden>
@@ -255,7 +223,7 @@
       <input class="input" id="name-hero" name="name" autocomplete="name" maxlength="100">
       <p class="err" data-cs-error-for="name" hidden>Please enter your name.</p>
     </div>
-    <div class="qpair">
+    <div class="qpair qpair--pz">
       <div class="field">
         <label class="lbl" for="phone-hero">Mobile phone</label>
         <input class="input input--num" id="phone-hero" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phone-help-hero">
@@ -264,10 +232,16 @@
       </div>
 
       <div class="field">
-        <label class="lbl" for="email-hero">Email</label>
-        <input class="input" id="email-hero" name="email" type="email" autocomplete="email" maxlength="254">
-        <p class="err" data-cs-error-for="email" hidden>That email doesn't look right. Please check it.</p>
+        <label class="lbl" for="zip-hero">ZIP code</label>
+        <input class="input input--num" id="zip-hero" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="e.g. 66212">
+        <p class="err" data-cs-error-for="zip" hidden>Enter the 5-digit ZIP code of the home.</p>
       </div>
+    </div>
+    <p class="help help--area" data-cs-out-of-area hidden>That ZIP looks outside the area we usually cover. Send it anyway, and Marcello will tell you straight if he can take it&nbsp;on.</p>
+    <div class="field">
+      <label class="lbl" for="email-hero">Email <span class="opt">(optional)</span></label>
+      <input class="input" id="email-hero" name="email" type="email" autocomplete="email" maxlength="254" data-optional>
+      <p class="err" data-cs-error-for="email" hidden>That email doesn't look right. Check it, or leave it blank.</p>
     </div>
 
     <fieldset class="consent">
@@ -537,7 +511,7 @@
   <p class="sr-only" data-cs-live aria-live="polite"></p>
   <div class="cs-hp" aria-hidden="true"><label for="hp-final">Company website</label><input id="hp-final" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
 
-  <div class="qstep" data-cs-step="1">
+  <div class="qstep" data-cs-step="1" data-cs-step-name="service">
     <input type="radio" name="service" value="flooring-store-showroom" tabindex="-1" checked hidden>
     <p class="sentence">
       <span>I'd like to see</span>
@@ -548,59 +522,28 @@
         <option value="Carpet">carpet</option>
         <option value="A bit of everything" selected>a bit of everything</option>
       </select></span>
-      <span>at your showroom. My home's ZIP is</span>
-      <label class="sr-only" for="lib-zip">ZIP code of the home</label>
-      <input class="sentence__field sentence__zip input--num" id="lib-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="ZIP"><span>.</span>
-      <span>Reach me at</span>
-      <label class="sr-only" for="lib-phone">Mobile phone</label>
-      <input class="sentence__field sentence__phone input--num" id="lib-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="mobile phone"><span>.</span>
+      <span>at&nbsp;your&nbsp;showroom.</span>
     </p>
-    <p class="err" data-cs-error-for="zip" hidden>Enter the 5-digit ZIP code of the home.</p>
-    <p class="err" data-cs-error-for="phone" hidden>Enter a 10-digit mobile number so Marcello can reach you.</p>
-    <p class="help help--area" data-cs-out-of-area hidden>That ZIP looks outside the area we usually cover. Send it anyway, and Marcello will tell you straight if he can take it&nbsp;on.</p>
     <input type="hidden" name="form_origin" value="final" data-origin-field>
     <div data-cs-question="Rather pick your floor at the showroom first?" data-shop-question><input type="hidden" value="Visit the showroom first"></div>
     <div class="qactions qactions--end">
-      <p class="qnote">Free · 3 quick steps · <span data-shop-appt>By appointment, Mon–Fri, 9 AM–5 PM</span><span data-shop-walkin>Open Mon–Fri, 9 AM–5 PM</span></p>
+      <p class="qnote">About 30 seconds. <span data-shop-appt>By appointment, Mon–Fri, 9 AM–5 PM.</span><span data-shop-walkin>Open Mon–Fri, 9 AM–5 PM.</span></p>
       <button class="btn btn--amber" type="button" data-cs-next>Continue <svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
     </div>
   </div>
 
-  <div class="qstep" data-cs-step="2" hidden>
-    <p class="qstep__q" data-q-home hidden>How big is the project?</p>
-    <p class="qstep__q" data-q-shop>Your showroom&nbsp;visit</p>
-    <div data-not-shop hidden>
-    <fieldset class="field" data-need="size" data-cs-question="How big is the project?">
-      <legend class="sr-only">Size of the project</legend>
-      <div class="sizes" data-sizes="floor">
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="1-2 rooms"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="2"/><path d="M20 3v30M20 18h25"/><rect class="on" x="3" y="3" width="17" height="30"/></svg><span>1–2 rooms</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="A whole floor"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect class="on" x="3" y="3" width="42" height="30" rx="2"/><path d="M20 3v30M20 18h25"/></svg><span>A whole floor</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="The whole house"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><path class="on" d="M3 17 24 3l21 14v16H3z"/><path d="M3 17h42M24 17v16"/></svg><span>The whole house</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="Not sure yet"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="2" stroke-dasharray="4 3"/><path d="M20 14a4 4 0 1 1 5 4c-1 .5-1 1.5-1 2.5M24 25v.5"/></svg><span>Not sure yet</span></span></label>
-      </div>
-      <div class="sizes" data-sizes="stairs" hidden>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="Just the stairs"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><path class="on" d="M6 33h9v-7h9v-7h9v-7h9V5"/></svg><span>Just the stairs</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="Stairs and the floor around them"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><path class="on" d="M6 33h9v-7h9v-7h9v-7h9V5"/><path class="on" d="M3 33h42"/></svg><span>Stairs and the floor around them</span></span></label>
-        <label class="size"><input type="radio" name="size" data-cs-answer="size" value="Not sure yet"><span class="size__face"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="2" stroke-dasharray="4 3"/><path d="M20 14a4 4 0 1 1 5 4c-1 .5-1 1.5-1 2.5M24 25v.5"/></svg><span>Not sure yet</span></span></label>
-      </div>
-      <p class="err" data-need-error hidden>Pick a rough size. "Not sure yet" works.</p>
-    </fieldset>
-    <fieldset class="field" data-cs-question="When would you like it done?">
-      <legend class="lbl">When would you like it done? <span class="opt">(optional)</span></legend>
+  <div class="qstep" data-cs-step="2" data-cs-step-name="timeline" hidden>
+    <fieldset class="field" data-not-shop data-auto-next data-cs-question="When would you like it done?" hidden>
+      <legend class="qstep__q">When would you like it&nbsp;done? <span class="opt">(optional)</span></legend>
       <div class="chips">
-        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="As soon as possible"><span>As soon as possible</span></label>
-        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="I have a date"><span>I have a date</span></label>
-        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="In the next month or two"><span>In the next month or two</span></label>
-        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="Just planning"><span>Just planning</span></label>
+        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="As soon as possible" disabled><span>As soon as possible</span></label>
+        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="I have a date" disabled><span>I have a date</span></label>
+        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="In the next month or two" disabled><span>In the next month or two</span></label>
+        <label class="chip-opt"><input type="radio" name="when" data-cs-answer="timeline" value="Just planning" disabled><span>Just planning</span></label>
       </div>
     </fieldset>
-    <div class="field" data-date-field data-cs-question="What's the date?" hidden>
-      <label class="lbl" for="date-final">What's the date? <span class="opt">(optional)</span></label>
-      <input class="input" id="date-final" name="date_note" data-cs-answer="target_date" maxlength="80" disabled placeholder="A move-in, guests, a sale…">
-    </div>
-    </div>
-    <fieldset class="field" data-for-intent="showroom" data-cs-question="When would you like to come in?">
-      <legend class="lbl">When would you like to come in? <span class="opt">(optional)</span></legend>
+    <fieldset class="field" data-for-intent="showroom" data-auto-next data-cs-question="When would you like to come in?">
+      <legend class="qstep__q">When would you like to come&nbsp;in? <span class="opt">(optional)</span></legend>
       <div class="chips">
         <label class="chip-opt"><input type="radio" name="sr_time" data-cs-answer="sr_time" value="A weekday morning"><span>A weekday morning</span></label>
         <label class="chip-opt"><input type="radio" name="sr_time" data-cs-answer="sr_time" value="A weekday afternoon"><span>A weekday afternoon</span></label>
@@ -608,10 +551,6 @@
       </div>
       <p class="help"><span data-shop-appt>Visits by appointment, Mon–Fri, 9 AM–5 PM. Marcello calls you to set the&nbsp;time.</span><span data-shop-walkin>Open Mon–Fri, 9 AM–5 PM. Marcello can set a time with you,&nbsp;too.</span></p>
     </fieldset>
-    <div class="field" data-cs-question="Anything else?">
-      <label class="lbl" for="notes-final">Anything else? <span class="opt">(optional)</span></label>
-      <textarea class="input input--area" id="notes-final" name="notes" data-cs-answer="notes" rows="2" maxlength="600" placeholder="What's on the floor now, which rooms, stairs…"></textarea>
-    </div>
     <input type="hidden" name="details" value="">
     <p class="err" data-cs-error-for="details" hidden>Something went wrong with your answers. Please pick them again.</p>
     <div class="qactions">
@@ -620,7 +559,7 @@
     </div>
   </div>
 
-  <div class="qstep" data-cs-step="3" hidden>
+  <div class="qstep" data-cs-step="3" data-cs-step-name="contact" hidden>
     <p class="qstep__q" data-q-home>Where should Marcello reach you?</p>
     <p class="qstep__q" data-q-shop hidden><span data-shop-appt>Where should Marcello reach you to set your showroom visit?</span><span data-shop-walkin>Walk-ins are welcome Mon–Fri, 9 AM–5 PM. Leave your number if you'd like Marcello to set a time with you.</span></p>
     <div class="ticket" data-ticket hidden>
@@ -637,13 +576,25 @@
       <input class="input" id="name-final" name="name" autocomplete="name" maxlength="100">
       <p class="err" data-cs-error-for="name" hidden>Please enter your name.</p>
     </div>
-    <div class="qpair">
+    <div class="qpair qpair--pz">
+      <div class="field">
+        <label class="lbl" for="phone-final">Mobile phone</label>
+        <input class="input input--num" id="phone-final" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phone-help-final">
+        <p class="help" id="phone-help-final">Enter a 10-digit US number.</p>
+        <p class="err" data-cs-error-for="phone" hidden>Enter a 10-digit mobile number so Marcello can reach you.</p>
+      </div>
 
       <div class="field">
-        <label class="lbl" for="email-final">Email</label>
-        <input class="input" id="email-final" name="email" type="email" autocomplete="email" maxlength="254">
-        <p class="err" data-cs-error-for="email" hidden>That email doesn't look right. Please check it.</p>
+        <label class="lbl" for="zip-final">ZIP code</label>
+        <input class="input input--num" id="zip-final" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="e.g. 66212">
+        <p class="err" data-cs-error-for="zip" hidden>Enter the 5-digit ZIP code of the home.</p>
       </div>
+    </div>
+    <p class="help help--area" data-cs-out-of-area hidden>That ZIP looks outside the area we usually cover. Send it anyway, and Marcello will tell you straight if he can take it&nbsp;on.</p>
+    <div class="field">
+      <label class="lbl" for="email-final">Email <span class="opt">(optional)</span></label>
+      <input class="input" id="email-final" name="email" type="email" autocomplete="email" maxlength="254" data-optional>
+      <p class="err" data-cs-error-for="email" hidden>That email doesn't look right. Check it, or leave it blank.</p>
     </div>
 
     <fieldset class="consent">
