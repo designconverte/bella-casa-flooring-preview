@@ -1,4 +1,5 @@
-/* Bella Casa Flooring · home /v2b/: the two films (Elaine, Marcello's walkthrough) and the photo laid in like a board.
+/* Bella Casa Flooring · home /v2b/: the two films (Elaine, Marcello's walkthrough with its moments) and the photo laid in
+   like a board.
    1. Click-to-play player: nothing loads before the click (preload="none", no src in the HTML). The click is the user's
       gesture, so the video plays WITH sound and its native controls; it never starts by itself. Starting one player
       pauses the others. "Watch the full interview" swaps the source of the same player and back. When the short answer
@@ -66,6 +67,23 @@
       box.classList.add('is-ended');
       var first = end.querySelector('a, button:not([hidden])');
       if (first) { try { first.focus({ preventScroll: true }); } catch (_e) { /* old browsers */ } }
+    });
+    // a moment of the same video (the stills beside the walkthrough): play from there, with sound; the still of the
+    // moment on screen lights up while the video runs
+    var group = box.closest('[data-film-group]');
+    var seeks = group ? $$('[data-film-seek]', group) : [];
+    seeks.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = parseFloat(b.getAttribute('data-film-seek')) || 0;
+        start(main);
+        if (v.readyState >= 1) v.currentTime = t;
+        else v.addEventListener('loadedmetadata', function once() { v.removeEventListener('loadedmetadata', once); v.currentTime = t; });
+      });
+    });
+    if (seeks.length) v.addEventListener('timeupdate', function () {
+      var k = -1;
+      seeks.forEach(function (b, i) { if (v.currentTime >= parseFloat(b.getAttribute('data-film-seek')) - 0.3) k = i; });
+      seeks.forEach(function (b, i) { b.classList.toggle('is-now', i === k); });
     });
     if (alt && other) alt.addEventListener('click', swap);
     if (endAlt && other) endAlt.addEventListener('click', swap);
