@@ -95,17 +95,18 @@ ul, ol { padding: 0; list-style: none; }
   .menu-btn { display: inline-flex; }
 }
 
-.smenu { position: fixed; inset: 0; z-index: 80; background: var(--bc-ink); color: var(--bc-white); display: flex; flex-direction: column; padding: 14px var(--gut) 28px; overflow-y: auto; animation: menuIn .35s var(--ease) both; }
+.smenu { position: fixed; inset: 0; z-index: 80; background: var(--bc-ink); color: var(--bc-white); display: flex; flex-direction: column; padding: 14px var(--gut) 0; overflow: hidden; animation: menuIn .35s var(--ease) both; }
 @keyframes menuIn { from { opacity: 0; transform: translateY(-12px); } }
 .smenu__top { display: flex; align-items: center; justify-content: space-between; min-height: 46px; }
 .smenu__top img { height: 34px; width: auto; }
 .smenu__close { width: 46px; height: 46px; border: 1px solid var(--hair-dk); background: transparent; border-radius: var(--bc-r-md); display: inline-flex; align-items: center; justify-content: center; }
-.smenu__nav { margin: 28px 0; }
+.smenu__nav { flex: 1 1 auto; min-height: 0; margin: 18px calc(-1 * var(--gut)) 0; padding: 0 var(--gut) 18px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .smenu__nav a { display: block; padding: 12px 0; font-size: 1.625rem; font-weight: 750; letter-spacing: -.02em; text-decoration: none; border-bottom: 1px solid var(--hair-dk); }
-.smenu__foot { margin-top: auto; display: grid; gap: 12px; }
+.smenu__foot { flex: none; display: grid; gap: 10px; margin-inline: calc(-1 * var(--gut)); padding: 14px var(--gut) calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hair-dk); background: var(--bc-ink); box-shadow: 0 -18px 30px -18px rgb(0 0 0 / .8); }
+.smenu__foot .smenu__lbl { margin-top: 2px; }
 .smenu__lbl { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--bc-mute-dk); margin-top: 8px; }
 .smenu__talk { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.smenu__addr { color: var(--bc-mute-dk); font-size: .875rem; }
+.smenu__addr { margin-top: 18px; color: var(--bc-mute-dk); font-size: .875rem; }
 html.menu-open { overflow: hidden; }
 
 .btn--line-ink { background: transparent; color: var(--bc-ink); border-color: var(--bc-ui); }
