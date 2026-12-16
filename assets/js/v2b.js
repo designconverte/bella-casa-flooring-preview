@@ -1,4 +1,4 @@
-/* Bella Casa Flooring · home /v2b/: the client's film and the photo laid in like a board.
+/* Bella Casa Flooring · home /v2b/: the two films (Elaine, Marcello's walkthrough) and the photo laid in like a board.
    1. Click-to-play player: nothing loads before the click (preload="none", no src in the HTML). The click is the user's
       gesture, so the video plays WITH sound and its native controls; it never starts by itself. Starting one player
       pauses the others. "Watch the full interview" swaps the source of the same player and back. When the short answer

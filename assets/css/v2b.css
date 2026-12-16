@@ -58,21 +58,50 @@ body[data-variant="v2b"] .v2b-player__endalt { min-height: 44px; padding: 0; bor
 body[data-variant="v2b"] .v2b-player__cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-top: 14px; font-size: .8125rem; color: var(--bc-mute); }
 body[data-variant="v2b"] .v2b-player__alt { min-height: 44px; padding: 0; border: 0; background: none; font-size: .9375rem; font-weight: 650; color: var(--bc-ink); text-decoration: underline; text-decoration-color: var(--bc-amber); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 body[data-variant="v2b"] .v2b-player__alt:hover { text-decoration-color: var(--bc-ink); }
+body[data-variant="v2b"] .v2b-film__grid { display: grid; gap: 40px; }
+body[data-variant="v2b"] .v2b-film__note { padding-top: 28px; border-top: 1px solid var(--bc-line); }
+body[data-variant="v2b"] .v2b-film__k { margin-bottom: 12px; font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--bc-amber-ink); }
+body[data-variant="v2b"] .v2b-film__q p { margin-top: 14px; font-size: clamp(1.0625rem, .98rem + .35vw, 1.1875rem); line-height: 1.55; font-weight: 500; }
+body[data-variant="v2b"] .v2b-film__by { margin-top: 18px; font-size: .875rem; color: var(--bc-mute); }
+body[data-variant="v2b"] .v2b-film__by b { color: var(--bc-ink); }
 @media (min-width: 1024px) {
 
-  body[data-variant="v2b"] .v2b-player { width: min(100%, 940px); margin-left: auto; }
+  body[data-variant="v2b"] .v2b-film__grid { grid-template-columns: minmax(0, 8fr) minmax(0, 3.4fr); column-gap: clamp(48px, 6vw, 96px); align-items: end; }
+  body[data-variant="v2b"] .v2b-film__note { margin-bottom: 58px; }
   body[data-variant="v2b"] .v2b-player__play { width: 92px; height: 92px; margin: -46px 0 0 -46px; }
   body[data-variant="v2b"] .v2b-player__play svg { width: 32px; height: 32px; }
 }
 
-body[data-variant="v2b"] .v2b-rate .rate__h { font-size: clamp(1.75rem, 1.1rem + 2vw, 2.75rem); }
-body[data-variant="v2b"] .v2b-rate .rate__rail:not(.is-pin) .rate__stick { padding-block: var(--sec-y); }
-body[data-variant="v2b"] .v2b-rate .rate__head { margin-bottom: 40px; }
-body[data-variant="v2b"] .v2b-rate .rq { box-shadow: none; border-radius: var(--bc-r-md); }
-body[data-variant="v2b"] .v2b-rate .rq blockquote p { font-weight: 550; line-height: 1.5; }
+body[data-variant="v2b"] .v2b-player--tall .v2b-player__frame { aspect-ratio: 9 / 16; }
+body[data-variant="v2b"] .v2b-walk { display: grid; gap: 30px; padding-block: 8px var(--sec-y); }
+body[data-variant="v2b"] .v2b-walk .v2b-player { width: min(72vw, 320px); }
+body[data-variant="v2b"] .v2b-walk__h { font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.125rem); line-height: 1.12; font-weight: 750; letter-spacing: -.025em; text-wrap: balance; max-width: 18ch; }
+body[data-variant="v2b"] .v2b-walk__p { margin-top: 14px; font-size: .9375rem; color: var(--bc-mute); }
 @media (min-width: 1024px) {
-  body[data-variant="v2b"] .v2b-rate .rq { width: min(84vw, 460px); padding: 34px 32px 26px; }
-  body[data-variant="v2b"] .v2b-rate .rq__track { gap: 22px; }
+
+  body[data-variant="v2b"] .v2b-walk { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); column-gap: clamp(40px, 6vw, 110px); align-items: end; margin-top: 8px; padding-top: 56px; border-top: 1px solid rgb(16 16 16 / .1); }
+  body[data-variant="v2b"] .v2b-walk__copy { padding-bottom: 8px; }
+  body[data-variant="v2b"] .v2b-walk .v2b-player { width: 320px; justify-self: center; }
+}
+
+body[data-variant="v2b"] .v2b-rev { background: var(--bc-white); overflow: clip; }
+body[data-variant="v2b"] .v2b-rev .rate__rail:not(.is-pin) .rate__stick { padding-block: var(--sec-y); }
+body[data-variant="v2b"] .v2b-rev__head { display: grid; gap: 14px 40px; align-items: end; margin-bottom: 34px; }
+body[data-variant="v2b"] .v2b-rev__h { font-size: clamp(1.75rem, 1.15rem + 1.7vw, 2.75rem); line-height: 1.1; }
+body[data-variant="v2b"] .v2b-rev__asof { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: .875rem; color: var(--bc-mute); }
+body[data-variant="v2b"] .v2b-rev .rq { width: min(84vw, 520px); padding: 24px 22px 20px; border: 1px solid var(--bc-line); border-radius: var(--bc-r-md); background: var(--bc-white); box-shadow: none; }
+body[data-variant="v2b"] .v2b-rev .rq blockquote p { font-size: clamp(1.0625rem, .98rem + .35vw, 1.25rem); line-height: 1.5; font-weight: 500; }
+body[data-variant="v2b"] .v2b-rev .rq__bar > i { background: rgb(16 16 16 / .1); }
+body[data-variant="v2b"] .v2b-rev .rq__bar > i > b { background: var(--bc-amber); }
+body[data-variant="v2b"] .v2b-rev .rq__bar span { color: var(--bc-mute); }
+body[data-variant="v2b"] .v2b-rev .rq__bar b[data-rq-i] { color: var(--bc-ink); }
+@media (min-width: 1024px) {
+  body[data-variant="v2b"] .v2b-rev__head { grid-template-columns: minmax(0, 1fr) auto; }
+  body[data-variant="v2b"] .v2b-rev .rq { padding: 30px 30px 24px; }
+}
+@media (max-width: 1023px) {
+  body[data-variant="v2b"] .v2b-rev__head { margin-bottom: 22px; }
+  body[data-variant="v2b"] .v2b-rev .rate__rail.is-pin .eyebrow { margin-bottom: 10px; }
 }
 
 body[data-variant="v2b"] .v2b-work { background: var(--bc-stone); color: var(--bc-ink); }
@@ -156,11 +185,11 @@ body[data-variant="v2b"] .v2b-faq__a { padding: 0 34px 26px 0; color: var(--bc-m
 }
 
 @media (min-width: 1024px) and (max-height: 820px) {
-  body[data-variant="v2b"] .v2b-rate .rate__head { margin-bottom: 22px; }
-  body[data-variant="v2b"] .v2b-rate .rate__rail.is-pin .rate__stick { padding-block: 12px; }
-  body[data-variant="v2b"] .v2b-rate .rq { padding: 24px 26px 20px; }
-  body[data-variant="v2b"] .v2b-rate .rq blockquote p { font-size: 1rem; }
-  body[data-variant="v2b"] .v2b-rate .rate__h { font-size: clamp(1.75rem, 4.6vh, 2.5rem); }
+  body[data-variant="v2b"] .v2b-rev__head { margin-bottom: 18px; }
+  body[data-variant="v2b"] .v2b-rev .rate__rail.is-pin .rate__stick { padding-block: 12px; }
+  body[data-variant="v2b"] .v2b-rev .rq { padding: 22px 24px 18px; }
+  body[data-variant="v2b"] .v2b-rev .rq blockquote p { font-size: 1rem; }
+  body[data-variant="v2b"] .v2b-rev__h { font-size: clamp(1.625rem, 4.4vh, 2.375rem); }
   body[data-variant="v2b"] .work.is-pin .h2 { font-size: clamp(2rem, 6.4vh, 3rem); }
   body[data-variant="v2b"] .work.is-pin .work__jobs { margin-top: 18px; }
   body[data-variant="v2b"] .v2b-work.is-pin .work__jobs button { padding: 9px 0; }
