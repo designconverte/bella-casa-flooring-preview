@@ -592,10 +592,27 @@
     if (!('IntersectionObserver' in window)) { show(1); return; }
     box.closest('.visit').classList.add('is-live');
     new IntersectionObserver(function (es) { es.forEach(function (e) { inView = e.isIntersecting; }); playIf(); }, { threshold: 0.3 }).observe(media);
-    var sio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute('data-vstep')); });
-    }, { rootMargin: isDesktop() ? '-45% 0px -45% 0px' : '-58% 0px -30% 0px' });
-    steps.forEach(function (s) { sio.observe(s); });
+    // the reading line: the middle of the screen when the frame sits beside the steps (desktop, and a page that puts them
+    // in two columns earlier), lower when the frame is pinned on top of them. Read again once the page's own CSS has
+    // loaded (a variant's stylesheet may arrive after this script) and when the screen turns or resizes
+    var sio = null, margin = '';
+    function arm() {
+      var twoCol = (getComputedStyle(box).gridTemplateColumns || '').trim().split(/\s+/).length > 1;
+      var m = isDesktop() || twoCol ? '-45% 0px -45% 0px' : '-58% 0px -30% 0px';
+      if (m === margin) return;
+      margin = m;
+      if (sio) sio.disconnect();
+      sio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute('data-vstep')); });
+      }, { rootMargin: m });
+      steps.forEach(function (s) { sio.observe(s); });
+    }
+    arm();
+    onLoad(arm);
+    // the frame's column changes width when the layout does (late CSS, a turned tablet): that is the moment to re-read
+    var stage = $('.visit__stage', box);
+    if (stage && 'ResizeObserver' in window) new ResizeObserver(function () { arm(); }).observe(stage);
+    else window.addEventListener('resize', arm);
     show(1);
   })();
 

@@ -1509,3 +1509,48 @@ main > section:not(:first-child), .ftr { content-visibility: auto; contain-intri
   .abo__run.is-armed .abo__b:not(.is-in)::before { transform: none; }
   .abw__list.is-armed .abw__tick, .abs.is-armed .find__door { stroke-dashoffset: 0; background-size: 100% 100%; }
 }
+
+.fin { background: var(--bc-white); padding-block: clamp(28px, 6vh, 72px) var(--sec-y); }
+.fin__grid { display: grid; gap: 28px; grid-template-areas: "head" "media" "body"; }
+.fin__head { grid-area: head; }
+.fin__h1 { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem); line-height: 1; font-weight: 800; letter-spacing: -.04em; }
+.fin__sub { margin-top: 14px; max-width: 34ch; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.4; font-weight: 600; color: var(--bc-ink); text-wrap: balance; }
+.fin__media { grid-area: media; margin: 0; }
+.fin__ph { overflow: hidden; border-radius: var(--bc-r-lg); background: var(--bc-stone); aspect-ratio: 4 / 3; }
+.fin__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fin__plate { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin-top: 12px; padding: 16px 18px; border: 1px solid var(--bc-line); border-radius: var(--bc-r-md); background: var(--bc-stone); text-align: center; }
+.fin__plate-a { font-size: 1.0625rem; font-weight: 750; letter-spacing: -.01em; }
+.fin__plate-dot { color: var(--bc-amber-ink); font-weight: 800; }
+.fin__plate-b { font-size: 1rem; color: var(--bc-mute); }
+.fin__body { grid-area: body; }
+.fin__text { display: grid; gap: 16px; max-width: 60ch; font-size: 1.0625rem; line-height: 1.65; color: var(--bc-ink); text-wrap: pretty; }
+.fin__text a { color: inherit; font-weight: 650; text-decoration-color: var(--bc-amber); text-decoration-thickness: 2px; text-underline-offset: 4px; white-space: nowrap; }
+.fin__cta { margin-top: 28px; }
+.fin__apply { width: 100%; min-height: 58px; font-size: 1.125rem; }
+.fin__contact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 20px; font-size: 1.0625rem; font-weight: 600; }
+.fin__contact a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--bc-ink); text-decoration-color: var(--bc-amber); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.fin__contact .ic { width: 18px; height: 18px; color: var(--bc-amber-ink); }
+.fin__contact-dot { color: var(--bc-mute); }
+.fin__legal { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--bc-line); max-width: 60ch; font-size: .8125rem; line-height: 1.55; color: var(--bc-mute); }
+@media (max-width: 559px) {
+  .fin__plate { flex-direction: column; gap: 2px; }
+  .fin__contact { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .fin__plate-dot, .fin__contact-dot { display: none; }
+}
+@media (min-width: 560px) { .fin__apply { width: auto; min-width: 260px; padding-inline: 34px; } }
+@media (min-width: 1024px) {
+
+  .fin__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-areas: "head media" "text media" "text cta" "legal cta"; grid-template-rows: auto auto 1fr auto; column-gap: clamp(48px, 7vw, 120px); row-gap: 0; align-items: start; }
+  .fin__body { display: contents; }
+  .fin__head { margin-bottom: 32px; }
+  .fin__text { grid-area: text; font-size: 1.1875rem; gap: 18px; }
+  .fin__cta { grid-area: cta; margin-top: 22px; }
+  .fin__apply { width: 100%; }
+  .fin__legal { grid-area: legal; }
+}
+
+.finline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--bc-line); font-size: .9375rem; color: var(--bc-mute); }
+.finline__k { font-size: .75rem; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; color: var(--bc-amber-ink); }
+.finline__a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--bc-ink); font-weight: 650; text-decoration: underline; text-decoration-color: var(--bc-amber); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.finline__a .ic { width: 14px; height: 14px; transition: transform .3s var(--ease); }
+.finline__a:hover .ic { transform: translateX(3px); }
